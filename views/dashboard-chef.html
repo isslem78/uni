@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Chef</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: '#38bdf8', // Bleu ciel
+            darkGray: '#1f2937',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-gray-100 dark:bg-darkGray min-h-screen font-sans transition-colors duration-500">
+
+  <!-- Navbar -->
+  <nav class="w-full bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center fixed top-0 left-0 z-10">
+    <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">Bienvenue, Chef 👋</h1>
+    <div class="flex items-center gap-4">
+      <button id="toggleDark" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition">
+        🌙
+      </button>
+      <button onclick="window.location.href='/logout'" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
+        🔒 Déconnexion
+      </button>
+    </div>
+  </nav>
+
+  <div class="flex pt-24 h-screen">
+    <!-- Menu gauche -->
+    <div class="w-64 bg-white dark:bg-gray-900 shadow-lg rounded-r-2xl p-6 flex flex-col space-y-4 transition-colors duration-500">
+      <h2 class="text-xl font-bold text-gray-800 dark:text-primary mb-4">Menu du Chef</h2>
+
+      <button onclick="toggleNotifications()" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm relative">
+        🔔 Notifications
+        <span id="notifBadge" class="absolute top-2 right-4 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full hidden">0</span>
+      </button>
+
+      <button id="btnMessagerie" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
+        💬 Messagerie
+      </button>
+
+      <button onclick="window.location.href='/gestion-etudiants'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
+        🎓 Étudiants
+      </button>
+
+      <button onclick="window.location.href='/gestion-enseignants'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
+        🧑‍🏫 Enseignants
+      </button>
+
+      <button onclick="window.location.href='/emplois-du-temps'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
+        📅 Emplois du temps
+      </button>
+    </div>
+
+    <!-- Section principale -->
+    <div class="flex-1 p-8 overflow-y-auto">
+      <div class="bg-white dark:bg-gray-900 shadow-2xl rounded-2xl p-8 transition-colors duration-500">
+        <h2 class="text-3xl font-bold text-gray-800 dark:text-primary mb-4">Notifications & Messages reçus</h2>
+        <p class="text-gray-600 dark:text-gray-300 mb-6">Suivez les derniers messages et alertes ici.</p>
+
+        <div id="notificationsPanel" class="bg-gray-100 dark:bg-darkGray p-6 rounded-xl shadow-inner transition-colors duration-500 max-h-[75vh] overflow-y-auto">
+          <h3 class="text-xl font-semibold text-gray-800 dark:text-primary mb-4">Messages reçus</h3>
+          <div id="messagesContainer" class="space-y-4">
+            <p class="text-gray-500 dark:text-gray-400">Aucun message.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Mode sombre
+    const toggleDark = document.getElementById('toggleDark');
+    toggleDark.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    });
+    if(localStorage.theme === 'dark') document.documentElement.classList.add('dark');
+
+    // Notifications
+    const messagesContainer = document.getElementById('messagesContainer');
+    const notifBadge = document.getElementById('notifBadge');
+
+    async function loadMessages() {
+      try {
+        const res = await fetch('/api/notifications-chef');
+        const messages = await res.json();
+
+        messagesContainer.innerHTML = '';
+        if(messages.length === 0){
+          messagesContainer.innerHTML = '<p class="text-gray-500 dark:text-gray-400">Aucun message.</p>';
+          notifBadge.classList.add('hidden');
+          return;
+        }
+
+        messages.forEach(msg => {
+          const div = document.createElement('div');
+          div.className = 'p-4 bg-white dark:bg-gray-800 rounded-xl shadow-md transition-colors duration-500';
+          div.innerHTML = `
+            <p class="text-gray-800 dark:text-cyan-400 font-semibold">${msg.expediteur_nom} ${msg.expediteur_prenom}</p>
+            <p class="text-gray-700 dark:text-gray-200 mt-1">${msg.contenu}</p>
+            <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">${new Date(msg.date).toLocaleString()}</p>
+          `;
+          messagesContainer.appendChild(div);
+        });
+
+        notifBadge.textContent = messages.length;
+        notifBadge.classList.remove('hidden');
+
+      } catch(err){
+        messagesContainer.innerHTML = '<p class="text-red-500">Erreur lors du chargement des messages.</p>';
+      }
+    }
+
+    function toggleNotifications() {
+      loadMessages();
+    }
+
+    setInterval(loadMessages, 30000);
+
+    // Messagerie
+    document.getElementById('btnMessagerie').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/check-session');
+        if (res.status === 401) {
+          window.location.href = '/';
+        } else {
+          window.location.href = '/messagerie-chef';
+        }
+      } catch (error) {
+        console.error(error);
+        window.location.href = '/';
+      }
+    });
+
+    // Charger messages au démarrage
+    loadMessages();
+  </script>
+
+</body>
+</html>

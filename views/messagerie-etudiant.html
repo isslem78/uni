@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messagerie Étudiant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class', // active le mode sombre
+      theme: {
+        extend: {
+          colors: {
+            cyanLight: '#22d3ee',
+            grayDark: '#1f2937'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-gray-200 dark:bg-gray-900 text-gray-900 dark:text-gray-100 transition-colors duration-500">
+
+  <!-- Header -->
+  <header class="bg-gray-100 dark:bg-gray-800 shadow-lg p-4 flex justify-between items-center sticky top-0 z-50 transition-colors duration-500">
+    <h1 class="text-2xl font-bold text-cyan-500 dark:text-cyan-400">📨 Messagerie Étudiant</h1>
+    <div class="flex gap-3">
+      <a href="/dashboard-etudiant" class="bg-cyan-500 hover:bg-cyan-600 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition transform hover:-translate-y-1">
+        Retour
+      </a>
+      <a href="/logout" class="bg-red-500 hover:bg-red-600 text-white px-5 py-2 rounded-lg font-semibold shadow-md transition transform hover:-translate-y-1">
+        Déconnexion
+      </a>
+      <button id="toggleDark" class="bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-100 px-4 py-2 rounded-lg shadow hover:bg-gray-400 dark:hover:bg-gray-600 transition">🌙</button>
+    </div>
+  </header>
+
+  <!-- Contenu principal -->
+  <main class="max-w-3xl mx-auto p-8">
+    <form id="messageForm" class="space-y-6 bg-gray-100 dark:bg-gray-800 p-8 rounded-3xl shadow-2xl transition-colors duration-500">
+      
+      <!-- Destinataire fixe -->
+      <div class="flex flex-col">
+        <label class="mb-2 text-cyan-500 dark:text-cyan-400 font-medium">Destinataire</label>
+        <div id="destinataireDiv" class="w-full border border-cyan-500 rounded-xl bg-gray-200 dark:bg-gray-700 text-cyan-500 dark:text-cyan-400 px-4 py-3 transition-colors duration-500">
+          Chargement...
+        </div>
+      </div>
+
+      <!-- Message -->
+      <div class="flex flex-col">
+        <label for="contenu" class="mb-2 text-cyan-500 dark:text-cyan-400 font-medium">Message</label>
+        <textarea id="contenu" name="contenu" rows="6" placeholder="Écrivez votre message ici..." class="w-full border border-cyan-500 rounded-xl bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-cyan-400 transition-colors duration-500 resize-none shadow-inner"></textarea>
+      </div>
+
+      <!-- Bouton Envoyer -->
+      <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-3 rounded-xl shadow-lg transform transition hover:scale-105">
+        Envoyer
+      </button>
+
+      <!-- Status -->
+      <div id="status" class="mt-4 text-center font-semibold text-lg"></div>
+    </form>
+  </main>
+
+  <script>
+    let chefId = null; // On stockera l'ID du chef ici
+
+    // Toggle mode sombre
+    const toggleBtn = document.getElementById('toggleDark');
+    toggleBtn.addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+    });
+
+    // Récupérer l'utilisateur "chef" depuis l'API
+    async function getChefId() {
+      try {
+        const response = await fetch('/api/departements'); // Dummy call pour vérifier si API ok
+        // Ici, on suppose que tu as un endpoint pour récupérer un utilisateur par rôle
+        // Exemple: /api/utilisateur-role/chef
+        const res = await fetch('/api/utilisateur-role/chef');
+        const data = await res.json();
+        if (data.length > 0) {
+          chefId = data[0].id;
+          document.getElementById('destinataireDiv').innerText = `${data[0].nom} ${data[0].prenom}`;
+        } else {
+          document.getElementById('destinataireDiv').innerText = 'Chef introuvable';
+        }
+      } catch (err) {
+        document.getElementById('destinataireDiv').innerText = 'Erreur de chargement';
+      }
+    }
+
+    getChefId();
+
+    // Envoi du message via API
+    document.getElementById('messageForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const contenu = document.getElementById('contenu').value.trim();
+      const statusDiv = document.getElementById('status');
+
+      if (!contenu) {
+        statusDiv.innerText = '❌ Veuillez écrire un message.';
+        statusDiv.classList.remove('text-green-500');
+        statusDiv.classList.add('text-red-500');
+        return;
+      }
+
+      if (!chefId) {
+        statusDiv.innerText = '❌ Destinataire non chargé.';
+        statusDiv.classList.remove('text-green-500');
+        statusDiv.classList.add('text-red-500');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/envoyer-message', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ destinataire: chefId, contenu })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          statusDiv.innerText = '✅ Message envoyé avec succès !';
+          statusDiv.classList.remove('text-red-500');
+          statusDiv.classList.add('text-green-500');
+          document.getElementById('messageForm').reset();
+        } else {
+          statusDiv.innerText = '❌ Erreur : ' + result.error;
+          statusDiv.classList.remove('text-green-500');
+          statusDiv.classList.add('text-red-500');
+        }
+      } catch (err) {
+        statusDiv.innerText = '❌ Erreur réseau. Réessayez.';
+        statusDiv.classList.remove('text-green-500');
+        statusDiv.classList.add('text-red-500');
+      }
+    });
+  </script>
+
+</body>
+</html>
