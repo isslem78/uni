@@ -41,14 +41,22 @@ function auth(req, res, next) {
 //                CONNEXION MYSQL (Promise)
 // =====================================================
 const db = mysql.createConnection({
-  host: 'localhost',
-  user: 'root',
-  password: '', // mets ton mot de passe si besoin
-  database: 'universite',
+  host: "localhost",
+  user: "root",
+  password: "",
+  database: "universite",
 });
 
-// Création d'une version promise
 const dbPromise = db.promise();
+
+db.connect((err) => {
+  if (err) {
+    console.error("❌ Erreur connexion MySQL :", err);
+  } else {
+    console.log("📡 Connecté à MySQL");
+  }
+});
+
 
 // =====================================================
 //                MIDDLEWARE DE PROTECTION
@@ -58,15 +66,6 @@ const protect = (role) => (req, res, next) => {
   if (role && req.session.user.role !== role) return res.redirect('/');
   next();
 };
-// Middleware pour vérifier si l'utilisateur est connecté
-// Vérifie que l'utilisateur est connecté et ajoute son ID à req.userId
-function checkAuth(req, res, next) {
-  if (!req.session.user) {
-    return res.status(401).json({ success: false, message: "Non autorisé" });
-  }
-  req.userId = req.session.user.id; // l'id de l'utilisateur connecté
-  next();
-}
 
 
 
@@ -813,6 +812,52 @@ app.post('/api/absence', (req, res) => {
   db.query(sql, [values], (err, result) => {
     if (err) return res.json({ success: false, error: err.message });
     res.json({ success: true, message: 'Absences enregistrées !' });
+  });
+});
+// Récupérer tous les départements
+app.get("/api/departements", async (req, res) => {
+  db.query("SELECT * FROM departement", (err, results) => {
+    if(err) return res.json({ success:false, error: err });
+    res.json({ success:true, departements: results });
+  });
+});
+
+// Récupérer niveaux d'un département
+app.get("/api/niveaux/:id_departement", async (req, res) => {
+  const depId = req.params.id_departement;
+  db.query("SELECT * FROM niveau WHERE id_departement = ?", [depId], (err, results) => {
+    if(err) return res.json({ success:false, error: err });
+    res.json({ success:true, niveaux: results });
+  });
+});
+
+// Récupérer matières d'un niveau
+app.get("/api/matieres/:id_niveau", async (req, res) => {
+  const nivId = req.params.id_niveau;
+  db.query("SELECT * FROM matiere WHERE id_niveau = ?", [nivId], (err, results) => {
+    if(err) return res.json({ success:false, error: err });
+    res.json({ success:true, matieres: results });
+  });
+});
+
+// Récupérer étudiants d'une matière
+app.get("/api/etudiants/matiere/:id_matiere", async (req, res) => {
+  const matId = req.params.id_matiere;
+  db.query("SELECT * FROM etudiant WHERE id_matiere = ?", [matId], (err, results) => {
+    if(err) return res.json({ success:false, error: err });
+    res.json({ success:true, etudiants: results });
+  });
+});
+
+// Enregistrer les notes
+app.post("/api/notes", async (req, res) => {
+  const notes = req.body.notes; // [{id_etudiant, id_matiere, note}, ...]
+  if(!Array.isArray(notes) || notes.length===0) return res.json({ success:false, error:"Aucune note fournie" });
+
+  const values = notes.map(n => [n.id_etudiant, n.id_matiere, n.note, new Date()]);
+  db.query("INSERT INTO note (id_etudiant,id_matiere,note,date_note) VALUES ?", [values], (err, result) => {
+    if(err) return res.json({ success:false, error: err });
+    res.json({ success:true, inserted: result.affectedRows });
   });
 });
 

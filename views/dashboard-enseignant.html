@@ -38,11 +38,6 @@
       </button>
       <button data-target="absences" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Absences</button>
       <button data-target="notes" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Notes</button>
-
-      <button data-target="messagerie" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">
-  Messagerie
-</button>
-
       <button data-target="parametres" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Paramètres</button>
     </nav>
     <div class="mt-6 pt-4 border-t border-gray-100">
@@ -149,25 +144,8 @@
 
         <button id="saveAllAbsBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-40 self-end">Enregistrer</button>
       </section>
-      <!-- Messagerie -->
-<section id="messagerie" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
-  <h2 class="text-xl font-semibold mb-4">Messagerie</h2>
-
-  <!-- Barre de recherche et liste des chefs -->
-  <div class="mb-4">
-    <input type="text" id="searchChef" placeholder="Rechercher un chef..." class="border rounded p-2 w-full mb-2">
-    <select id="chefSelect" size="5" class="border rounded p-2 w-full"></select>
-  </div>
-
-  <!-- Conversation -->
-  <div id="conversationContainer" class="flex-1 overflow-y-auto border rounded p-2 mb-4"></div>
-
-  <!-- Envoyer un message -->
-  <div class="flex gap-2">
-    <input type="text" id="messageInput" class="flex-1 border rounded p-2" placeholder="Écrire un message...">
-    <button id="sendMessageBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Envoyer</button>
-  </div>
-</section>
+     
+<!-- ========================= NOTES ========================= -->
 <!-- ========================= NOTES ========================= -->
 <section id="notes" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
   <h2 class="text-xl font-semibold mb-4">Gestion des notes</h2>
@@ -207,6 +185,7 @@
   </div>
 </section>
 
+
       <!-- Paramètres -->
       <section id="parametres" class="panel hidden bg-white rounded shadow p-6 max-w-xl mx-auto">
         <h2 class="text-xl font-semibold mb-6">Paramètres du compte</h2>
@@ -238,7 +217,35 @@
     <footer class="text-center text-xs text-gray-500 py-4">© 2025 Université — Espace Enseignant</footer>
   </div>
 </div>
+<!-- Intègre/copie ceci dans ton fichier HTML (remplace la section messagerie existante) -->
+<section id="messagerie" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
+  <h2 class="text-xl font-semibold mb-4">Messagerie — Chefs</h2>
 
+  <div class="flex gap-4 h-full">
+    <!-- Colonne gauche : recherche + liste chefs -->
+    <div class="w-1/3 border-r pr-4 flex flex-col">
+      <input id="searchChef" type="text" placeholder="Rechercher un chef..." class="mb-3 p-2 border rounded" />
+      <div id="chefsList" class="overflow-y-auto"></div>
+    </div>
+
+    <!-- Colonne droite : conversation -->
+    <div class="flex-1 flex flex-col">
+      <div id="convHeader" class="border-b pb-3 mb-3">
+        <div id="convTitle" class="font-semibold text-lg">Sélectionnez un chef pour démarrer</div>
+        <div id="convSubtitle" class="text-xs text-gray-500"></div>
+      </div>
+
+      <div id="conversationContainer" class="flex-1 overflow-y-auto p-3 space-y-3 bg-gray-50 rounded">
+        <!-- messages chargés ici -->
+      </div>
+
+      <form id="sendMsgForm" class="mt-3 flex items-center gap-2">
+        <input id="messageInput" class="flex-1 border rounded px-3 py-2" type="text" placeholder="Écrire un message..." autocomplete="off" />
+        <button id="sendBtn" class="bg-blue-600 text-white px-4 py-2 rounded" type="submit">Envoyer</button>
+      </form>
+    </div>
+  </div>
+</section>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const panels = document.querySelectorAll(".panel");
@@ -415,6 +422,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
   // ====================== Gestion des notes ======================
+// ====================== Gestion des notes ======================
 async function loadNotesPanel() {
   const depSelect = document.getElementById("departementNotesSelect");
   const nivSelect = document.getElementById("niveauNotesSelect");
@@ -512,6 +520,162 @@ async function loadNotesPanel() {
 
 // Charger le panel notes quand on clique dessus
 document.querySelector('[data-target="notes"]').addEventListener("click", () => loadNotesPanel());
+/* ---------- Messagerie client JS ---------- */
+document.addEventListener('DOMContentLoaded', () => {
+  // Expose showPanel already in ton code: on click data-target="messagerie" it va afficher cette section.
+  const chefsListEl = document.getElementById('chefsList');
+  const searchEl = document.getElementById('searchChef');
+  const convContainer = document.getElementById('conversationContainer');
+  const convTitle = document.getElementById('convTitle');
+  const convSubtitle = document.getElementById('convSubtitle');
+  const sendForm = document.getElementById('sendMsgForm');
+  const messageInput = document.getElementById('messageInput');
+
+  let chefsCache = [];      // liste de chefs
+  let selectedChef = null;  // objet chef sélectionné
+  let currentUser = null;   // info enseignant connecté (chargée si endpoint disponible)
+
+  async function loadCurrentUser() {
+    try {
+      const res = await fetch('/api/enseignant/info', { credentials: 'include' });
+      const data = await res.json();
+      if (data.success && data.enseignant) currentUser = data.enseignant;
+    } catch(e) { console.error('Erreur loadCurrentUser', e); }
+  }
+  loadCurrentUser();
+
+  async function loadChefs() {
+    try {
+      const res = await fetch('/api/chefs', { credentials: 'include' });
+      const data = await res.json();
+      chefsCache = data.chefs || [];
+      renderChefs(chefsCache);
+    } catch (err) {
+      console.error('Erreur chargement chefs', err);
+      chefsListEl.innerHTML = `<p class="text-sm text-red-600">Impossible de charger la liste des chefs.</p>`;
+    }
+  }
+
+  function renderChefs(list) {
+    chefsListEl.innerHTML = '';
+    if (list.length === 0) {
+      chefsListEl.innerHTML = '<p class="text-sm text-gray-500">Aucun chef trouvé.</p>';
+      return;
+    }
+    list.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'p-2 rounded hover:bg-gray-100 cursor-pointer flex items-center gap-3';
+      div.dataset.id = c.id;
+      div.innerHTML = `
+        <div class="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-semibold">${(c.prenom||'')[0]||'?'}</div>
+        <div class="flex-1">
+          <div class="text-sm font-medium">${c.prenom} ${c.nom}</div>
+          <div class="text-xs text-gray-500">${c.email}</div>
+        </div>
+      `;
+      div.addEventListener('click', () => selectChef(c));
+      chefsListEl.appendChild(div);
+    });
+  }
+
+  searchEl.addEventListener('input', () => {
+    const q = searchEl.value.trim().toLowerCase();
+    const filtered = chefsCache.filter(c => `${c.prenom} ${c.nom}`.toLowerCase().includes(q) || (c.email||'').toLowerCase().includes(q));
+    renderChefs(filtered);
+  });
+
+  async function selectChef(chef) {
+    selectedChef = chef;
+    convTitle.textContent = `${chef.prenom} ${chef.nom}`;
+    convSubtitle.textContent = chef.email;
+    convContainer.innerHTML = '<p class="text-sm text-gray-400">Chargement des messages...</p>';
+    await loadConversation(chef.id);
+  }
+
+  async function loadConversation(chefId) {
+    try {
+      const res = await fetch(`/api/messages/conversation/${chefId}`, { credentials: 'include' });
+      const data = await res.json();
+      if (!data.success) {
+        convContainer.innerHTML = `<p class="text-sm text-red-600">Erreur: ${data.error || 'chargement impossible'}</p>`;
+        return;
+      }
+      renderConversation(data.messages || []);
+      // scroller en bas
+      convContainer.scrollTop = convContainer.scrollHeight;
+    } catch (err) {
+      console.error('Erreur loadConversation', err);
+      convContainer.innerHTML = `<p class="text-sm text-red-600">Erreur lors du chargement des conversations.</p>`;
+    }
+  }
+
+  function renderConversation(messages) {
+    convContainer.innerHTML = '';
+    if (messages.length === 0) {
+      convContainer.innerHTML = '<p class="text-sm text-gray-500">Aucune conversation — commencez la discussion.</p>';
+      return;
+    }
+    messages.forEach(m => {
+      const div = document.createElement('div');
+      const mine = m.id_expediteur === currentUser?.id;
+      div.className = `max-w-[70%] p-3 rounded ${mine ? 'self-end bg-blue-600 text-white' : 'self-start bg-white border'}`;
+      div.style.display = 'inline-block';
+      div.innerHTML = `<div class="text-sm">${escapeHtml(m.contenu)}</div>
+                       <div class="text-xs text-gray-400 mt-1 text-right">${formatDate(m.date)}</div>`;
+      convContainer.appendChild(div);
+    });
+    // ensure container uses flex column
+    convContainer.style.display = 'flex';
+    convContainer.style.flexDirection = 'column';
+  }
+
+  // envoyer message
+  sendForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!selectedChef) { alert('Sélectionne d\'abord un chef.'); return; }
+    const text = messageInput.value.trim();
+    if (!text) return;
+    const payload = { id_destinataire: selectedChef.id, contenu: text };
+    sendForm.querySelector('button').disabled = true;
+    try {
+      const res = await fetch('/api/messages/send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.success) {
+        // afficher message immédiatement
+        // on peut recharger conversation complète
+        await loadConversation(selectedChef.id);
+        messageInput.value = '';
+        convContainer.scrollTop = convContainer.scrollHeight;
+      } else {
+        alert('Erreur: ' + (data.error || 'envoi impossible'));
+      }
+    } catch (err) {
+      console.error('Erreur envoi message', err);
+      alert('Erreur envoi message');
+    } finally {
+      sendForm.querySelector('button').disabled = false;
+    }
+  });
+
+  // small helpers
+  function escapeHtml(str = '') { return str.replace(/[&<>"']/g, s=> ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s])); }
+  function formatDate(raw) {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (isNaN(d)) return raw;
+    return d.toLocaleString();
+  }
+
+  // initial load
+  loadChefs();
+  // (re)load current user occasionally
+  setTimeout(loadCurrentUser, 2000);
+});
 </script>
 </body>
 </html>
