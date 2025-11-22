@@ -6,73 +6,137 @@
   <title>Dashboard Étudiant</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-50 min-h-screen flex flex-col font-sans">
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans">
 
-  <!-- Header -->
-  <header class="bg-gray-900 text-white p-6 flex items-center justify-between shadow-lg">
-    <div class="flex items-center space-x-4">
-      <img src="https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.cS_vkhvfLy-orhxLCG1pVwAAAA%3Fcb%3D12%26pid%3DApi&f=1&ipt=91c2f0c3bcc10ec045da037156767fc4bdd5738cb1c27c73dec12151a32aef51&ipo=images" 
-           alt="Logo ISET Tozeur" 
-           class="w-16 h-16 rounded-full border-2 border-white">
-      <h1 class="text-2xl font-bold tracking-wide">Bienvenue à l’espace ISET Tozeur</h1>
-    </div>
-    <a href="/logout" class="bg-red-600 px-5 py-2 rounded-lg hover:bg-red-700 transition">Déconnexion</a>
+  <!-- Navbar -->
+  <header class="bg-blue-600 text-white shadow-md h-16 flex items-center justify-end px-6">
+    <a href="login.html" class="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-gray-200 transition">Déconnexion</a>
   </header>
 
-  <!-- Main Content -->
-  <main class="flex-1 p-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+  <div class="flex flex-1">
+    <!-- Sidebar -->
+    <aside class="w-32 bg-gray-900 text-white flex flex-col items-center py-6 space-y-6">
+      <a href="#" id="btn-accueil" class="flex flex-col items-center text-gray-300 hover:text-white transition cursor-pointer">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-10 0h12" />
+        </svg>
+        <span class="text-sm mt-1">Accueil</span>
+      </a>
+      <a href="/notifications" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+        </svg>
+        <span class="text-sm mt-1">Notifications</span>
+      </a>
+      <a href="/messagerie" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h8m-8 4h6M21 12c0 1.1-.9 2-2 2H7l-4 4V6c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v6z" />
+        </svg>
+        <span class="text-sm mt-1">Messagerie</span>
+      </a>
+      <a href="/profil" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196 9 9 0 015.121 17.804z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span class="text-sm mt-1">Profil</span>
+      </a>
+      <a href="emploi_etudiant.html" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+  <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+  </svg>
+  <span class="text-sm mt-1">Emploi</span>
+</a>
+      <a href="/notes.html" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.333 0-4 1.333-4 4s2.667 4 4 4 4-1.333 4-4-2.667-4-4-4z" />
+        </svg>
+        <span class="text-sm mt-1">Notes</span>
+      </a>
+      <a href="/emploi_etudiant.html" class="flex flex-col items-center text-gray-300 hover:text-white transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 mb-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span class="text-sm mt-1">Emploi</span>
+      </a>
+    </aside>
 
-    <!-- Emploi du temps -->
-    <a href="/emploi" class="bg-blue-100 hover:bg-blue-200 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Emploi du temps</span>
-    </a>
+    <!-- Main Content -->
+    <main id="main-content" class="flex-1 p-10">
+      <!-- Contenu Accueil attractif -->
+      <div class="space-y-10">
+        <!-- Header -->
+        <div class="bg-gradient-to-r from-blue-500 to-blue-700 text-white rounded-3xl shadow-2xl p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <h1 class="text-5xl font-bold mb-3">Bienvenue dans votre espace étudiant</h1>
+            <p class="text-lg opacity-90">Consultez facilement vos cours, notes, absences et bien plus.</p>
+          </div>
+          <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Étudiant" class="w-40 h-40 object-contain">
+        </div>
 
-    <!-- Mes absences -->
-    <a href="/absences" class="bg-gray-100 hover:bg-gray-200 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Mes absences</span>
-    </a>
+        <!-- Cards principales -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Emploi du temps -->
+          <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition p-8 text-center transform hover:-translate-y-2">
+            <div class="flex justify-center mb-4">
+              <div class="bg-blue-100 p-4 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+              </div>
+            </div>
+            <h2 class="text-2xl font-semibold text-blue-700 mb-2">📅 Emploi du temps</h2>
+            <p class="text-gray-600">Consultez vos cours et vos horaires facilement.</p>
+          </div>
 
-    <!-- Notifications -->
-    <a href="/notifications" class="bg-blue-50 hover:bg-blue-100 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Notifications</span>
-    </a>
+          <!-- Notes -->
+          <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition p-8 text-center transform hover:-translate-y-2">
+            <div class="flex justify-center mb-4">
+              <div class="bg-green-100 p-4 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.333 0-4 1.333-4 4s2.667 4 4 4 4-1.333 4-4-2.667-4-4-4z"/>
+                </svg>
+              </div>
+            </div>
+            <h2 class="text-2xl font-semibold text-green-700 mb-2">📝 Notes</h2>
+            <p class="text-gray-600">Visualisez vos résultats et performances en un coup d’œil.</p>
+          </div>
 
-    <!-- Mes notes -->
-    <a href="/notes" class="bg-gray-100 hover:bg-gray-200 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.333 0-4 1.333-4 4s2.667 4 4 4 4-1.333 4-4-2.667-4-4-4z" />
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Mes notes</span>
-    </a>
+          <!-- Absences -->
+          <div class="bg-white rounded-2xl shadow-xl hover:shadow-2xl transition p-8 text-center transform hover:-translate-y-2">
+            <div class="flex justify-center mb-4">
+              <div class="bg-red-100 p-4 rounded-full">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-4h6v4m2 0H7a2 2 0 01-2-2V7a2 2 0 012-2h3l2-2 2 2h3a2 2 0 012 2v8a2 2 0 01-2 2z"/>
+                </svg>
+              </div>
+            </div>
+            <h2 class="text-2xl font-semibold text-red-700 mb-2">❌ Absences</h2>
+            <p class="text-gray-600">Suivez vos absences et justifications rapidement.</p>
+          </div>
+        </div>
 
-    <!-- Messagerie -->
-    <a href="/messagerie" class="bg-blue-50 hover:bg-blue-100 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 8h10M7 12h8m-8 4h6M21 12c0 1.1-.9 2-2 2H7l-4 4V6c0-1.1.9-2 2-2h12c1.1 0 2 .9 2 2v6z" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Messagerie</span>
-    </a>
+        <!-- Messagerie CTA -->
+        <div class="text-center mt-12">
+          <a href="/messagerie" class="inline-block bg-gradient-to-r from-blue-500 to-blue-700 text-white px-10 py-4 rounded-3xl hover:from-blue-600 hover:to-blue-800 transition shadow-xl font-semibold text-lg">
+            💬 Accéder à la messagerie
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
 
-    <!-- Mon profil -->
-    <a href="/profil" class="bg-gray-100 hover:bg-gray-200 p-10 rounded-xl shadow-md hover:shadow-xl flex flex-col items-center justify-center space-y-4 transition duration-300">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.121 17.804A9 9 0 1118.879 6.196 9 9 0 015.121 17.804z" />
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-      </svg>
-      <span class="text-xl font-semibold text-gray-800">Mon profil</span>
-    </a>
+  <!-- Script pour réafficher le contenu "Accueil" au clic -->
+  <script>
+    const btnAccueil = document.getElementById('btn-accueil');
+    const mainContent = document.getElementById('main-content');
 
-  </main>
+    btnAccueil.addEventListener('click', (e) => {
+      e.preventDefault();
+      mainContent.innerHTML = document.getElementById('main-content').innerHTML;
+    });
+  </script>
 
 </body>
 </html>

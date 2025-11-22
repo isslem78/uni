@@ -1,11 +1,518 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <title>Dashboard Enseignant</title>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dashboard Enseignant — Moderne</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  .sidebar { min-width: 220px; max-width: 260px; }
+  .active-menu { background: linear-gradient(90deg, rgba(37,99,235,0.12), rgba(37,99,235,0.06)); color: #1e40af; font-weight: 600; }
+  .notification-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: red; color: white; font-size: 10px;
+    width: 18px; height: 18px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold;
+  }
+</style>
 </head>
-<body>
-  <h1>Bienvenue enseignant 👨‍🏫</h1>
-  <p>Ceci est votre tableau de bord.</p>
+<body class="bg-gray-50 text-gray-800">
+<div class="min-h-screen flex">
+
+  <!-- Sidebar -->
+  <aside class="sidebar hidden md:block bg-white border-r border-gray-200 px-3 py-6">
+    <div class="flex items-center gap-3 px-2 mb-6">
+      <div id="sidebarAvatar" class="w-10 h-10 bg-blue-600 rounded flex items-center justify-center text-white font-bold">E</div>
+      <div>
+        <div id="sidebarName" class="text-sm font-semibold">Enseignant</div>
+        <div id="sidebarEmail" class="text-xs text-gray-500">email@ecole.tn</div>
+      </div>
+    </div>
+    <nav class="space-y-1">
+      <button data-target="accueil" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm active-menu">Accueil</button>
+      <button data-target="notifications" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100 relative">
+        <span>Notifications</span>
+        <span id="notificationBadge" class="notification-badge hidden">0</span>
+      </button>
+      <button data-target="absences" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Absences</button>
+      <button data-target="notes" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Notes</button>
+
+      <button data-target="messagerie" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">
+  Messagerie
+</button>
+
+      <button data-target="parametres" class="menu-item flex items-center gap-3 w-full rounded px-3 py-2 text-sm hover:bg-gray-100">Paramètres</button>
+    </nav>
+    <div class="mt-6 pt-4 border-t border-gray-100">
+      <a href="/logout" class="block text-center mx-3">
+        <button class="w-full bg-white text-blue-600 border border-blue-600 rounded px-3 py-2 text-sm font-semibold hover:bg-blue-50">Se déconnecter</button>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main area -->
+  <div class="flex-1 flex flex-col">
+    <header class="bg-blue-600 text-white px-4 py-3 flex items-center justify-between relative">
+      <div class="flex items-center gap-4">
+        <div class="text-lg font-semibold">Dashboard Enseignant</div>
+        <div id="navbarWelcome" class="hidden md:block text-sm text-blue-100/80">Bienvenue — <span id="teacherNameNav">Nom Prénom</span></div>
+      </div>
+      <div class="flex items-center gap-3 relative">
+        <button id="navbarNotificationBtn" class="relative">
+          <lucide-icon name="bell" class="w-6 h-6 text-white"></lucide-icon>
+          <span id="navbarNotificationBadge" class="notification-badge hidden">0</span>
+        </button>
+        <div class="hidden md:flex flex-col text-right">
+          <span id="teacherName" class="text-sm font-medium">Nom Prénom</span>
+          <span id="teacherEmail" class="text-xs text-blue-100/80">email@ecole.tn</span>
+        </div>
+        <div id="teacherInitial" class="w-10 h-10 rounded-full bg-white text-blue-600 flex items-center justify-center font-semibold">E</div>
+      </div>
+    </header>
+
+    <main class="p-6 flex-1 overflow-y-auto">
+     <!-- ========================= ACCUEIL MODERNE ========================= -->
+<section id="accueil" class="panel min-h-[80vh] p-8 bg-gradient-to-br from-blue-50 via-white to-blue-50 rounded-lg">
+
+  <!-- Header accueil -->
+  <div class="mb-10 text-center md:text-left">
+    <h1 class="text-5xl font-extrabold text-blue-600 mb-3 animate-fade-in">Bonjour, <span id="teacherNameHero">Enseignant</span> 👋</h1>
+    <p class="text-gray-700 text-lg md:text-xl animate-fade-in delay-200">Bienvenue sur votre espace enseignant. Accédez rapidement à vos absences, messages et notifications.</p>
+  </div>
+
+  <!-- Cartes interactives -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+
+    <!-- Absences -->
+    <div onclick="showPanel('absences')" class="cursor-pointer bg-white rounded-xl shadow-xl p-6 flex flex-col items-center justify-center transform transition duration-500 hover:-translate-y-3 hover:scale-105 hover:shadow-2xl">
+      <div class="bg-red-100 text-red-600 p-5 rounded-full mb-4 animate-bounce">
+        <lucide-icon name="alert-triangle" class="w-10 h-10"></lucide-icon>
+      </div>
+      <p class="text-gray-600 font-medium">Absences</p>
+      <span class="mt-3 text-sm text-red-500 font-semibold hover:underline">Voir plus</span>
+    </div>
+    <!-- Notifications -->
+    <div onclick="showPanel('notifications')" class="cursor-pointer bg-white rounded-xl shadow-xl p-6 flex flex-col items-center justify-center transform transition duration-500 hover:-translate-y-3 hover:scale-105 hover:shadow-2xl">
+      <div class="bg-blue-100 text-blue-600 p-5 rounded-full mb-4 animate-bounce">
+        <lucide-icon name="bell" class="w-10 h-10"></lucide-icon>
+      </div>
+      <p class="text-gray-600 font-medium">Notifications</p>
+      <span class="mt-3 text-sm text-blue-600 font-semibold hover:underline">Voir notifications</span>
+    </div>
+
+    <!-- Paramètres -->
+    <div onclick="showPanel('parametres')" class="cursor-pointer bg-white rounded-xl shadow-xl p-6 flex flex-col items-center justify-center transform transition duration-500 hover:-translate-y-3 hover:scale-105 hover:shadow-2xl">
+      <div class="bg-green-100 text-green-600 p-5 rounded-full mb-4 animate-bounce">
+        <lucide-icon name="settings" class="w-10 h-10"></lucide-icon>
+      </div>
+      <p class="text-gray-600 font-medium">Paramètres</p>
+      <span class="mt-3 text-sm text-green-600 font-semibold hover:underline">Modifier profil</span>
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+  @keyframes fade-in {
+    0% { opacity: 0; transform: translateY(10px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-in { animation: fade-in 0.8s ease forwards; }
+  .delay-200 { animation-delay: 0.2s; }
+  .animate-bounce { animation: bounce 1.2s infinite; }
+</style>
+      <!-- Notifications -->
+      <section id="notifications" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
+        <h2 class="text-xl font-semibold mb-4">Notifications</h2>
+        <div id="messagesContainer" class="flex-1 overflow-y-auto space-y-4 p-2"></div>
+      </section>
+
+      <!-- Absences -->
+      <section id="absences" class="panel hidden bg-white rounded shadow p-6 flex flex-col">
+        <h2 class="text-xl font-semibold mb-4">Absences des étudiants</h2>
+
+        <div class="flex gap-4 mb-4">
+          <div>
+            <label class="block mb-1 font-medium">Département</label>
+            <select id="departementSelect" class="border rounded p-2"></select>
+          </div>
+          <div>
+            <label class="block mb-1 font-medium">Niveau</label>
+            <select id="niveauSelect" class="border rounded p-2"></select>
+          </div>
+        </div>
+
+        <div id="etudiantsContainer" class="flex-1 overflow-y-auto mb-4"></div>
+
+        <button id="saveAllAbsBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 w-40 self-end">Enregistrer</button>
+      </section>
+      <!-- Messagerie -->
+<section id="messagerie" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
+  <h2 class="text-xl font-semibold mb-4">Messagerie</h2>
+
+  <!-- Barre de recherche et liste des chefs -->
+  <div class="mb-4">
+    <input type="text" id="searchChef" placeholder="Rechercher un chef..." class="border rounded p-2 w-full mb-2">
+    <select id="chefSelect" size="5" class="border rounded p-2 w-full"></select>
+  </div>
+
+  <!-- Conversation -->
+  <div id="conversationContainer" class="flex-1 overflow-y-auto border rounded p-2 mb-4"></div>
+
+  <!-- Envoyer un message -->
+  <div class="flex gap-2">
+    <input type="text" id="messageInput" class="flex-1 border rounded p-2" placeholder="Écrire un message...">
+    <button id="sendMessageBtn" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Envoyer</button>
+  </div>
+</section>
+<!-- ========================= NOTES ========================= -->
+<section id="notes" class="panel hidden bg-white rounded shadow p-6 flex flex-col h-[600px]">
+  <h2 class="text-xl font-semibold mb-4">Gestion des notes</h2>
+
+  <!-- Sélection Département / Niveau / Matière -->
+  <div class="flex gap-4 mb-4">
+    <div class="flex-1">
+      <label class="block mb-1 font-medium">Département</label>
+      <select id="departementNotesSelect" class="border rounded p-2 w-full">
+        <option value="">-- Sélectionnez un département --</option>
+      </select>
+    </div>
+    <div class="flex-1">
+      <label class="block mb-1 font-medium">Niveau</label>
+      <select id="niveauNotesSelect" class="border rounded p-2 w-full">
+        <option value="">-- Sélectionnez un niveau --</option>
+      </select>
+    </div>
+    <div class="flex-1">
+      <label class="block mb-1 font-medium">Matière</label>
+      <select id="matiereNotesSelect" class="border rounded p-2 w-full">
+        <option value="">-- Sélectionnez une matière --</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Liste des étudiants avec input note -->
+  <div id="etudiantsNotesContainer" class="flex-1 overflow-y-auto mb-4 border-t border-gray-200 pt-4">
+    <!-- JS remplira automatiquement la liste des étudiants -->
+  </div>
+
+  <!-- Bouton Enregistrer -->
+  <div class="flex justify-end">
+    <button id="saveAllNotesBtn" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700 transition">
+      Enregistrer
+    </button>
+  </div>
+</section>
+
+      <!-- Paramètres -->
+      <section id="parametres" class="panel hidden bg-white rounded shadow p-6 max-w-xl mx-auto">
+        <h2 class="text-xl font-semibold mb-6">Paramètres du compte</h2>
+        <form id="paramForm" class="space-y-4">
+          <div>
+            <label for="prenom" class="block text-sm font-medium text-gray-700">Prénom</label>
+            <input type="text" id="prenom" name="prenom" class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+          </div>
+          <div>
+            <label for="nom" class="block text-sm font-medium text-gray-700">Nom</label>
+            <input type="text" id="nom" name="nom" class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+          </div>
+          <div>
+            <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+            <input type="email" id="email" name="email" class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" required>
+          </div>
+          <div>
+            <label for="mdp" class="block text-sm font-medium text-gray-700">Mot de passe</label>
+            <input type="password" id="mdp" name="mdp" class="mt-1 block w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="••••••••">
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition">Enregistrer</button>
+          </div>
+          <p id="paramMsg" class="text-sm mt-2 text-green-600 hidden"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="text-center text-xs text-gray-500 py-4">© 2025 Université — Espace Enseignant</footer>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const panels = document.querySelectorAll(".panel");
+  const menuItems = document.querySelectorAll(".menu-item");
+  const navbarBadge = document.getElementById("navbarNotificationBadge");
+  const sidebarBadge = document.getElementById("notificationBadge");
+  let messagesCache = [];
+
+  function updateBadges(){
+    const nb = messagesCache.length;
+    if(nb>0){
+      navbarBadge.textContent = nb;
+      sidebarBadge.textContent = nb;
+      navbarBadge.classList.remove("hidden");
+      sidebarBadge.classList.remove("hidden");
+    } else {
+      navbarBadge.classList.add("hidden");
+      sidebarBadge.classList.add("hidden");
+    }
+  }
+
+  function showPanel(id){
+    panels.forEach(p => p.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    menuItems.forEach(btn => btn.classList.remove("active-menu"));
+    document.querySelectorAll(`[data-target="${id}"]`).forEach(btn => btn.classList.add("active-menu"));
+    if(id==="notifications") loadMessages();
+    if(id==="absences") loadAbsences();
+    if(id==="parametres") loadUserParams();
+  }
+
+  menuItems.forEach(btn => btn.addEventListener("click", () => showPanel(btn.getAttribute("data-target"))));
+
+  // ---------- Info enseignant ----------
+  async function loadUserInfo(){
+    const res = await fetch('/api/enseignant/info', {credentials:'include'});
+    const data = await res.json();
+    if(data.success && data.enseignant){
+      const t = data.enseignant;
+      const fullName = `${t.prenom} ${t.nom}`;
+      const initials = t.prenom[0].toUpperCase();
+      document.querySelectorAll('#teacherName,#teacherNameNav,#sidebarName').forEach(el => el.textContent = fullName);
+      document.querySelectorAll('#teacherEmail,#sidebarEmail').forEach(el => el.textContent = t.email);
+      document.querySelectorAll('#teacherInitial,#sidebarAvatar').forEach(el => el.textContent = initials);
+    }
+  }
+  loadUserInfo();
+
+  
+  // ---------- Absences ----------
+  async function loadAbsences(){
+    const depSelect = document.getElementById("departementSelect");
+    const nivSelect = document.getElementById("niveauSelect");
+    const container = document.getElementById("etudiantsContainer");
+    const saveBtn = document.getElementById("saveAllAbsBtn");
+    container.innerHTML = "";
+
+    // Charger départements
+    const depRes = await fetch("/api/departements");
+    const depData = await depRes.json();
+    depSelect.innerHTML = '<option value="">-- Sélectionnez un département --</option>';
+    depData.departements.forEach(d => { depSelect.innerHTML += `<option value="${d.id}">${d.nom}</option>`; });
+
+    depSelect.onchange = async () => {
+      const depId = depSelect.value;
+      if(!depId){ nivSelect.innerHTML=''; container.innerHTML=''; return; }
+      const nivRes = await fetch(`/api/niveaux/${depId}`);
+      const nivData = await nivRes.json();
+      nivSelect.innerHTML = '<option value="">-- Sélectionnez un niveau --</option>';
+      nivData.niveaux.forEach(n => { nivSelect.innerHTML += `<option value="${n.id}">${n.nom}</option>`; });
+      container.innerHTML = '';
+    };
+
+    nivSelect.onchange = async () => {
+      const nivId = nivSelect.value;
+      if(!nivId){ container.innerHTML=''; return; }
+      const etuRes = await fetch(`/api/etudiants/${nivId}`);
+      const etuData = await etuRes.json();
+      container.innerHTML = '';
+      etuData.etudiants.forEach(e => {
+        const div = document.createElement("div");
+        div.className = "flex gap-4 items-center mb-2 p-2 border rounded";
+        div.dataset.id = e.id;
+        div.innerHTML = `
+          <span class="w-32">${e.nom} ${e.prenom}</span>
+          <input type="checkbox" class="absCheckbox">
+          <input type="text" class="motif border rounded p-1" placeholder="Motif">
+          <select class="statut border rounded p-1">
+            <option value="justifie">Justifié</option>
+            <option value="non_justifie" selected>Non Justifié</option>
+          </select>
+        `;
+        container.appendChild(div);
+      });
+    };
+
+    saveBtn.onclick = async () => {
+      const rows = container.querySelectorAll("div[data-id]");
+      const absences = [];
+      rows.forEach(row => {
+        const checkbox = row.querySelector(".absCheckbox");
+        if(checkbox.checked){
+          const motif = row.querySelector(".motif").value.trim();
+          const statut = row.querySelector(".statut").value;
+          absences.push({ id_etudiant: parseInt(row.dataset.id), id_emploi: 1, motif, statut });
+        }
+      });
+      if(absences.length === 0){ alert("Aucun étudiant sélectionné comme absent."); return; }
+      const res = await fetch("/api/absence", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ absences })
+      });
+      const data = await res.json();
+      if(data.success){
+        alert("Absences enregistrées !");
+        rows.forEach(row => {
+          row.querySelector(".absCheckbox").checked = false;
+          row.querySelector(".motif").value = '';
+          row.querySelector(".statut").value = 'non_justifie';
+        });
+      } else alert("Erreur: " + data.error);
+    };
+  }
+
+  // ---------- Paramètres ----------
+  const paramForm = document.getElementById("paramForm");
+  const paramMsg = document.getElementById("paramMsg");
+  function loadUserParams(){
+    fetch('/api/enseignant/info',{credentials:'include'})
+      .then(res => res.json())
+      .then(data => {
+        if(data.success && data.enseignant){
+          document.getElementById("prenom").value = data.enseignant.prenom;
+          document.getElementById("nom").value = data.enseignant.nom;
+          document.getElementById("email").value = data.enseignant.email;
+          document.getElementById("mdp").value = "";
+        }
+      });
+  }
+  paramForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const payload = {
+      prenom: document.getElementById("prenom").value.trim(),
+      nom: document.getElementById("nom").value.trim(),
+      email: document.getElementById("email").value.trim(),
+      mdp: document.getElementById("mdp").value.trim()
+    };
+    fetch('/api/enseignant/update',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'include',
+      body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+      if(data.success){
+        paramMsg.textContent = "Vos informations ont été mises à jour.";
+               paramMsg.classList.remove("hidden");
+        paramMsg.classList.remove("text-red-600");
+        paramMsg.classList.add("text-green-600");
+        setTimeout(() => paramMsg.classList.add("hidden"), 4000);
+        loadUserInfo();
+        document.getElementById("mdp").value = "";
+      } else {
+        paramMsg.textContent = "Erreur lors de la mise à jour.";
+        paramMsg.classList.remove("hidden");
+        paramMsg.classList.remove("text-green-600");
+        paramMsg.classList.add("text-red-600");
+        setTimeout(() => paramMsg.classList.add("hidden"), 4000);
+      }
+    });
+  });
+});
+
+  // ====================== Gestion des notes ======================
+async function loadNotesPanel() {
+  const depSelect = document.getElementById("departementNotesSelect");
+  const nivSelect = document.getElementById("niveauNotesSelect");
+  const matSelect = document.getElementById("matiereNotesSelect");
+  const container = document.getElementById("etudiantsNotesContainer");
+  const saveBtn = document.getElementById("saveAllNotesBtn");
+
+  // Charger les départements
+  const depRes = await fetch("/api/departements");
+  const depData = await depRes.json();
+  depSelect.innerHTML = '<option value="">-- Sélectionnez un département --</option>';
+  depData.departements.forEach(d => {
+    depSelect.innerHTML += `<option value="${d.id}">${d.nom}</option>`;
+  });
+
+  // Quand un département est sélectionné -> charger niveaux
+  depSelect.onchange = async () => {
+    const depId = depSelect.value;
+    if(!depId){ nivSelect.innerHTML=''; matSelect.innerHTML=''; container.innerHTML=''; return; }
+
+    const nivRes = await fetch(`/api/niveaux/${depId}`);
+    const nivData = await nivRes.json();
+    nivSelect.innerHTML = '<option value="">-- Sélectionnez un niveau --</option>';
+    nivData.niveaux.forEach(n => {
+      nivSelect.innerHTML += `<option value="${n.id}">${n.nom}</option>`;
+    });
+    matSelect.innerHTML = '';
+    container.innerHTML = '';
+  };
+
+  // Quand un niveau est sélectionné -> charger matières
+  nivSelect.onchange = async () => {
+    const nivId = nivSelect.value;
+    if(!nivId){ matSelect.innerHTML=''; container.innerHTML=''; return; }
+
+    const matRes = await fetch(`/api/matieres/${nivId}`);
+    const matData = await matRes.json();
+    matSelect.innerHTML = '<option value="">-- Sélectionnez une matière --</option>';
+    matData.matieres.forEach(m => {
+      matSelect.innerHTML += `<option value="${m.id}">${m.nom}</option>`;
+    });
+    container.innerHTML = '';
+  };
+
+  // Quand une matière est sélectionnée -> charger étudiants
+  matSelect.onchange = async () => {
+    const matId = matSelect.value;
+    if(!matId){ container.innerHTML=''; return; }
+
+    const etuRes = await fetch(`/api/etudiants/matiere/${matId}`);
+    const etuData = await etuRes.json();
+    container.innerHTML = '';
+    if(etuData.etudiants.length === 0){
+      container.innerHTML = "<p class='text-gray-400 text-sm text-center mt-4'>Aucun étudiant pour cette matière.</p>";
+      return;
+    }
+
+    etuData.etudiants.forEach(e => {
+      const div = document.createElement("div");
+      div.className = "flex items-center gap-4 mb-2 p-2 border rounded";
+      div.innerHTML = `
+        <span class="w-32">${e.nom} ${e.prenom}</span>
+        <input type="number" min="0" max="20" step="0.25" class="noteInput border rounded p-1 w-20" placeholder="0">
+      `;
+      div.dataset.id = e.id;
+      container.appendChild(div);
+    });
+  };
+
+  // Enregistrer les notes
+  saveBtn.onclick = async () => {
+    const rows = container.querySelectorAll("div[data-id]");
+    const notes = [];
+    rows.forEach(row => {
+      const input = row.querySelector(".noteInput");
+      const noteVal = parseFloat(input.value);
+      if(!isNaN(noteVal)){
+        notes.push({ id_etudiant: parseInt(row.dataset.id), id_matiere: parseInt(matSelect.value), note: noteVal });
+      }
+    });
+    if(notes.length === 0){ alert("Aucune note à enregistrer."); return; }
+
+    const res = await fetch("/api/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ notes })
+    });
+    const data = await res.json();
+    if(data.success){
+      alert("Notes enregistrées avec succès !");
+      rows.forEach(r => r.querySelector(".noteInput").value = '');
+    } else alert("Erreur: " + data.error);
+  };
+}
+
+// Charger le panel notes quand on clique dessus
+document.querySelector('[data-target="notes"]').addEventListener("click", () => loadNotesPanel());
+</script>
 </body>
 </html>
+

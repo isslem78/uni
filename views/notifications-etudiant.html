@@ -10,13 +10,29 @@
     .notification {
       cursor: pointer;
       transition: all 0.3s ease;
+      position: relative;
     }
     .notification:hover {
-      transform: scale(1.02);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.1);
     }
     .notification.lue {
       opacity: 0.6;
       background-color: #e5e7eb; /* gris clair */
+    }
+    .delete-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      color: #ef4444;
+      font-size: 1.2rem;
+      transition: color 0.2s;
+    }
+    .delete-btn:hover {
+      color: #b91c1c;
     }
   </style>
 </head>
@@ -24,20 +40,17 @@
 <body class="bg-gray-100 min-h-screen flex flex-col font-sans">
 
   <!-- HEADER -->
-  <header class="bg-blue-500 text-white p-6 flex items-center justify-between shadow-md">
-    <div class="flex items-center space-x-3">
-      <h1 class="text-2xl font-bold">📬 Mes Notifications</h1>
+  <header class="bg-blue-600 text-white p-6 flex items-center justify-between shadow-md">
+    <h1 class="text-2xl font-bold flex items-center gap-2">
+      📬 Mes Notifications
       <span id="badge" class="bg-white text-blue-600 text-sm font-semibold px-3 py-1 rounded-full hidden"></span>
-    </div>
+    </h1>
 
     <div class="flex items-center space-x-4">
-      <button id="darkToggle" class="bg-blue-400 hover:bg-blue-600 transition px-4 py-2 rounded-lg text-sm font-medium">
-        🌙
-      </button>
       <a href="/dashboard-etudiant" class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-blue-50 transition">
         Retour
       </a>
-      <a href="/logout" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg font-medium">
+      <a href="/logout" class="bg-white text-blue-600 px-4 py-2 rounded-lg font-medium hover:bg-gray-200 transition">
         Déconnexion
       </a>
     </div>
@@ -56,7 +69,7 @@
       <h2 id="modal-title" class="text-xl font-bold mb-3 text-blue-600"></h2>
       <p id="modal-description" class="text-gray-700 mb-4"></p>
       <p id="modal-date" class="text-sm text-gray-500 mb-6"></p>
-      <button id="close-modal" class="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition">
+      <button id="close-modal" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
         Fermer
       </button>
     </div>
@@ -64,90 +77,103 @@
 
   <!-- SCRIPT -->
   <script>
-    const notificationsStatus = {};
-    const badge = document.getElementById("badge");
-    const modal = document.getElementById("modal");
-    const modalTitle = document.getElementById("modal-title");
-    const modalDesc = document.getElementById("modal-description");
-    const modalDate = document.getElementById("modal-date");
-    const closeModal = document.getElementById("close-modal");
+const notificationsStatus = {};
+const badge = document.getElementById("badge");
+const modal = document.getElementById("modal");
+const modalTitle = document.getElementById("modal-title");
+const modalDesc = document.getElementById("modal-description");
+const modalDate = document.getElementById("modal-date");
+const closeModal = document.getElementById("close-modal");
 
-    closeModal.addEventListener("click", () => {
-      modal.classList.add("hidden");
-    });
+closeModal.addEventListener("click", () => {
+  modal.classList.add("hidden");
+});
 
-    // Charger les notifications depuis le serveur
-    fetch('/api/notifications')
-      .then(res => res.json())
-      .then(data => {
-        const container = document.getElementById('notifications-container');
-        if (data.length === 0) {
-          container.innerHTML = '<p class="text-gray-500 col-span-full text-center">Aucune notification.</p>';
-          return;
-        }
+// Charger les notifications depuis le serveur
+fetch('/api/notifications')
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById('notifications-container');
+    container.innerHTML = '';
 
-        container.innerHTML = data.map((n, index) => {
-          notificationsStatus[index] = false;
-          const typeColor = 'bg-blue-50 border-l-4 border-blue-400'; // Bleu ciel
-
-          return `
-            <div class="notification ${typeColor} p-4 rounded-lg shadow hover:shadow-lg transition" data-index="${index}">
-              <h3 class="font-semibold text-lg text-gray-800">
-                💬 Message de ${n.expediteur_prenom || ''} ${n.expediteur_nom || ''}
-              </h3>
-              <p class="text-gray-700 mt-2 truncate">${n.contenu}</p>
-              <span class="text-sm text-gray-500 mt-2 block">
-                ${new Date(n.date).toLocaleString()}
-              </span>
-            </div>
-          `;
-        }).join('');
-
-        updateBadge();
-
-        // Cliquer sur une notification
-        document.querySelectorAll('.notification').forEach(el => {
-          el.addEventListener('click', () => {
-            const index = el.getAttribute('data-index');
-            const notif = data[index];
-            notificationsStatus[index] = true;
-            el.classList.add('lue');
-
-            modalTitle.textContent = `Message de ${notif.expediteur_prenom} ${notif.expediteur_nom}`;
-            modalDesc.textContent = notif.contenu;
-            modalDate.textContent = new Date(notif.date).toLocaleString();
-
-            modal.classList.remove('hidden');
-            updateBadge();
-          });
-        });
-      })
-      .catch(err => console.error(err));
-
-    // Badge compteur de messages non lus
-    function updateBadge() {
-      const unread = Object.values(notificationsStatus).filter(v => !v).length;
-      if (unread > 0) {
-        badge.textContent = `${unread} nouvelle${unread > 1 ? 's' : ''}`;
-        badge.classList.remove('hidden');
-      } else {
-        badge.classList.add('hidden');
-      }
+    if (!data || data.length === 0) {
+      container.innerHTML = `
+        <p class="text-gray-500 col-span-full text-center">
+          Aucune notification disponible.
+        </p>`;
+      return;
     }
 
-    // Mode sombre / clair
-    const darkToggle = document.getElementById('darkToggle');
-    darkToggle.addEventListener('click', () => {
-      document.body.classList.toggle('bg-gray-900');
-      document.body.classList.toggle('text-white');
-      document.querySelectorAll('.notification').forEach(el => {
-        el.classList.toggle('bg-gray-700');
-        el.classList.toggle('text-white');
-      });
-      darkToggle.textContent =
-        darkToggle.textContent.includes('🌙') ? '☀️ Mode clair' : '🌙 Mode sombre';
-    });
-  </script>
+    container.innerHTML = data.map((n, index) => {
+      notificationsStatus[index] = false;
+      return `
+        <div class="notification bg-white border-l-4 border-blue-400 p-4 rounded-lg shadow hover:shadow-lg transition" data-index="${index}">
+          <button class="delete-btn" data-index="${index}" title="Supprimer">&times;</button>
+          <h3 class="font-semibold text-lg text-gray-800">
+            💬 Message de ${n.expediteur_prenom || ''} ${n.expediteur_nom || ''}
+          </h3>
+          <p class="text-gray-700 mt-2 truncate">${n.contenu}</p>
+          <span class="text-sm text-gray-500 mt-2 block">
+            ${new Date(n.date).toLocaleString()}
+          </span>
+        </div>
+      `;
+    }).join('');
 
+    updateBadge();
+
+    // Clic sur notification pour ouvrir modale
+    document.querySelectorAll('.notification').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if(e.target.classList.contains('delete-btn')) return; // Ignore le clic sur delete
+        const index = el.getAttribute('data-index');
+        const notif = data[index];
+        notificationsStatus[index] = true;
+        el.classList.add('lue');
+
+        modalTitle.textContent = `Message de ${notif.expediteur_prenom} ${notif.expediteur_nom}`;
+        modalDesc.textContent = notif.contenu;
+        modalDate.textContent = new Date(notif.date).toLocaleString();
+
+        modal.classList.remove('hidden');
+        updateBadge();
+      });
+    });
+
+    // Supprimer notification
+    document.querySelectorAll('.delete-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Empêche d'ouvrir la modale
+        const index = btn.getAttribute('data-index');
+        notificationsStatus[index] = true;
+        const notifEl = btn.parentElement;
+        notifEl.remove();
+        updateBadge();
+        // Optionnel : appel fetch pour supprimer sur serveur
+        // fetch(`/api/notifications/${index}`, { method: 'DELETE' });
+      });
+    });
+
+  })
+  .catch(err => {
+    console.error('Erreur fetch notifications:', err);
+    const container = document.getElementById('notifications-container');
+    container.innerHTML = `
+      <p class="text-red-500 text-center col-span-full">
+        ⚠️ Erreur lors du chargement des notifications.
+      </p>`;
+  });
+
+// Badge compteur
+function updateBadge() {
+  const unread = Object.values(notificationsStatus).filter(v => !v).length;
+  if (unread > 0) {
+    badge.textContent = `${unread} nouvelle${unread > 1 ? 's' : ''}`;
+    badge.classList.remove('hidden');
+  } else {
+    badge.classList.add('hidden');
+  }
+}
+</script>
 </body>
 </html>

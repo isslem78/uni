@@ -1,19 +1,204 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Admin</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin - Départements</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
-<body class="bg-gray-100 min-h-screen">
-  <header class="bg-gray-800 text-white p-6 flex justify-between items-center">
-    <h1 class="text-2xl font-bold">Dashboard Admin</h1>
-    <a href="/logout" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">Déconnexion</a>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- HEADER -->
+  <header class="bg-blue-600 text-white p-6 shadow-md">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <h1 class="text-2xl font-bold">Dashboard Administrateur</h1>
+      <div class="flex items-center gap-3">
+        <button id="openProfile" class="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition">
+          <i class="fas fa-user-cog mr-2"></i>Paramètres
+        </button>
+        <a href="/logout" class="bg-white text-blue-600 px-4 py-2 rounded-lg hover:bg-blue-50 transition">
+          <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+        </a>
+      </div>
+    </div>
   </header>
+
+  <!-- MAIN -->
   <main class="p-10">
-    <h2>Bienvenue, Admin !</h2>
-    <p>Ici vous pouvez gérer les utilisateurs et les événements.</p>
+    <div class="max-w-7xl mx-auto">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="text-3xl font-bold text-gray-800">Départements</h2>
+        <button id="addDepartementBtn" class="bg-blue-600 text-white px-5 py-2.5 rounded-lg hover:bg-blue-700 transition">
+          <i class="fas fa-plus mr-2"></i>Ajouter Département
+        </button>
+      </div>
+
+      <div id="departementsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Génie Mécanique -->
+        <a href="/genie-mecanique-admin" class="block bg-white p-6 rounded-lg shadow hover:shadow-lg transition border-l-4 border-blue-600">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-cogs text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Génie Mécanique</h3>
+          </div>
+          <p class="text-gray-600">Gérer les étudiants, formations et enseignants du département GM.</p>
+        </a>
+
+        <!-- Informatique -->
+        <a href="/informatique-admin" class="block bg-white p-6 rounded-lg shadow hover:shadow-lg transition border-l-4 border-blue-600">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-laptop-code text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">Informatique</h3>
+          </div>
+          <p class="text-gray-600">Gérer les étudiants, formations et enseignants du département INFO.</p>
+        </a>
+      </div>
+    </div>
   </main>
+
+  <!-- MODAL PROFIL ADMIN -->
+  <div id="profileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-xl font-bold mb-4 text-gray-800">Profil Administrateur</h2>
+      <form id="profileForm" class="flex flex-col gap-3">
+        <input type="text" name="nom" placeholder="Nom" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <input type="text" name="prenom" placeholder="Prénom" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <input type="email" name="email" placeholder="Email" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <input type="text" name="login" placeholder="Login" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <input type="password" name="mdp_hash" placeholder="Mot de passe" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <div class="flex gap-3 mt-3">
+          <button type="button" id="closeProfile" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2.5 rounded-lg hover:bg-gray-300">Annuler</button>
+          <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-lg hover:bg-blue-700">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AJOUT DÉPARTEMENT -->
+  <div id="addDepartementModal" class="fixed inset-0 bg-black bg-opacity-50 hidden justify-center items-center">
+    <div class="bg-white rounded-lg p-6 w-full max-w-md shadow-xl">
+      <h2 class="text-xl font-bold mb-4 text-gray-800">Ajouter Département</h2>
+      <form id="addDepartementForm" class="flex flex-col gap-3">
+        <input type="text" name="nom" placeholder="Nom du département" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <input type="text" name="sigle" placeholder="Sigle (ex: INFO, GM)" class="border border-gray-300 p-2.5 rounded-lg focus:border-blue-500 focus:outline-none" required>
+        <div class="flex gap-3 mt-3">
+          <button type="button" id="closeAddDepartement" class="flex-1 bg-gray-200 text-gray-700 px-4 py-2.5 rounded-lg hover:bg-gray-300">Annuler</button>
+          <button type="submit" class="flex-1 bg-blue-600 text-white px-4 py-2.5 rounded-lg hover:bg-blue-700">Ajouter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // PROFIL ADMIN
+    const profileModal = document.getElementById('profileModal');
+    const openProfileBtn = document.getElementById('openProfile');
+    const closeProfileBtn = document.getElementById('closeProfile');
+    const profileForm = document.getElementById('profileForm');
+
+    openProfileBtn.addEventListener('click', async () => {
+      profileModal.classList.remove('hidden');
+      profileModal.classList.add('flex');
+      const res = await fetch('/api/profil-admin');
+      const data = await res.json();
+      profileForm.nom.value = data.nom;
+      profileForm.prenom.value = data.prenom;
+      profileForm.email.value = data.email;
+      profileForm.login.value = data.login;
+      profileForm.mdp_hash.value = data.mdp_hash;
+    });
+
+    closeProfileBtn.addEventListener('click', () => {
+      profileModal.classList.add('hidden');
+      profileModal.classList.remove('flex');
+    });
+
+    profileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        nom: profileForm.nom.value,
+        prenom: profileForm.prenom.value,
+        email: profileForm.email.value,
+        login: profileForm.login.value,
+        mdp_hash: profileForm.mdp_hash.value
+      };
+      const res = await fetch('/api/update-profil-admin', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      alert(result.message);
+      if(result.success) {
+        profileModal.classList.add('hidden');
+        profileModal.classList.remove('flex');
+      }
+    });
+
+    // AJOUT DÉPARTEMENT
+    const addModal = document.getElementById('addDepartementModal');
+    const addBtn = document.getElementById('addDepartementBtn');
+    const closeAddBtn = document.getElementById('closeAddDepartement');
+    const addForm = document.getElementById('addDepartementForm');
+    const departementsGrid = document.getElementById('departementsGrid');
+
+    addBtn.addEventListener('click', () => {
+      addModal.classList.remove('hidden');
+      addModal.classList.add('flex');
+    });
+    
+    closeAddBtn.addEventListener('click', () => {
+      addModal.classList.add('hidden');
+      addModal.classList.remove('flex');
+    });
+
+    addForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nom = addForm.nom.value;
+      const sigle = addForm.sigle.value;
+      const payload = { nom, sigle };
+
+      const res = await fetch('/api/add-departement', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      alert(result.message);
+
+      if(result.success){
+        const card = document.createElement('a');
+        card.href = `/${sigle.toLowerCase()}-admin`;
+        card.className = "block bg-white p-6 rounded-lg shadow hover:shadow-lg transition border-l-4 border-blue-600";
+        card.innerHTML = `
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+              <i class="fas fa-folder text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-xl font-bold text-gray-800">${nom}</h3>
+          </div>
+          <p class="text-gray-600">Gérer les étudiants, formations et enseignants du département ${sigle}.</p>
+        `;
+        departementsGrid.appendChild(card);
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+        addForm.reset();
+      }
+    });
+
+    // Fermer modals en cliquant à l'extérieur
+    [profileModal, addModal].forEach(modal => {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      });
+    });
+  </script>
 </body>
 </html>

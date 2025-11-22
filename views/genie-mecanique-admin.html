@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin - Génie Mécanique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    body {
+      background: #f8fafc;
+    }
+    
+    .btn-primary {
+      background: #2563eb;
+      color: white;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .input-field {
+      border: 1px solid #e2e8f0;
+      transition: all 0.2s;
+    }
+    
+    .input-field:focus {
+      border-color: #2563eb;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="bg-white border-b border-gray-200 px-6 py-4">
+    <div class="max-w-7xl mx-auto flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <i class="fas fa-cogs text-blue-600 text-2xl"></i>
+        <h1 class="text-xl font-bold text-gray-800">Génie Mécanique</h1>
+      </div>
+    <a href="/dashboard-admin"
+   class="px-5 py-2 rounded-lg font-medium flex items-center gap-2 bg-blue-600 text-white hover:bg-blue-700 transition">
+   <i class="fas fa-home"></i> Acceuil
+</a>
+    </div>
+  </nav>
+
+  <!-- MENU -->
+  <div class="max-w-7xl mx-auto px-6 py-6">
+    <div class="card p-6">
+      <div class="flex flex-wrap gap-3">
+        <button id="btnDashboard" class="btn-primary px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-home"></i> Dashboard
+        </button>
+        
+        
+
+        <button id="btnEtudiants" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-user-graduate"></i> Étudiants
+        </button>
+
+        <button id="btnEnseignants" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-chalkboard-teacher"></i> Enseignants
+        </button>
+
+        <button id="btnSpecialites" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-tools"></i> Spécialités
+        </button>
+
+        <button id="btnChefs" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-user-tie"></i> Chefs
+        </button>
+
+        <button id="btnNiveaux" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-layer-group"></i> Niveau
+        </button>
+
+        <button id="btnSalles" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-door-closed"></i> Salle
+        </button>
+
+        <button id="btnImpoExpo" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+          <i class="fas fa-exchange-alt"></i> Impo & Expo
+        </button>
+
+
+
+
+        <button id="btnEvenements" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2 transition">
+  <i class="fas fa-calendar"></i> Événements
+</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTENU PRINCIPAL -->
+  
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="main-content" class="max-w-7xl mx-auto px-6 pb-8">
+    <!-- Le contenu sera injecté dynamiquement -->
+  </main>
+
+  <script>
+    // Référence du main
+    const main = document.getElementById('main-content');
+
+    // Référence du bouton Dashboard
+    const btnDashboard = document.getElementById('btnDashboard');
+
+    // Gestion clic Dashboard
+    btnDashboard.addEventListener('click', () => {
+      // Vider le contenu existant
+      main.innerHTML = '';
+
+      // Créer le message de bienvenue
+      const welcomeDiv = document.createElement('div');
+      welcomeDiv.className = 'text-center py-20';
+      welcomeDiv.innerHTML = `
+        <h2 class="text-4xl font-bold text-gray-800 mb-4">Bienvenue dans le Département Génie Mécanique</h2>
+        <p class="text-gray-500 text-lg">Gérez vos étudiants, enseignants et événements facilement depuis ce dashboard.</p>
+      `;
+
+      // Ajouter le message au main
+      main.appendChild(welcomeDiv);
+    });
+
+    // Afficher le message par défaut au chargement
+    btnDashboard.click();
+  </script>
+
+   
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function generateEtudiantsList(etudiants) {
+  return `
+    <div class="card p-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-user-graduate text-blue-600"></i> Étudiants
+      </h3>
+      <button id="btnAddEtudiant" class="btn-primary mb-4 px-4 py-2 rounded-lg">Ajouter Étudiant</button>
+      <form id="formEtudiant" class="mb-6 space-y-3 hidden">
+        <input type="text" name="nom" placeholder="Nom" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="text" name="prenom" placeholder="Prénom" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="email" name="email" placeholder="Email" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="text" name="login" placeholder="Login" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="password" name="mdp_hash" placeholder="Mot de passe" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <select name="id_specialite" class="input-field border px-3 py-2 rounded-lg w-full">
+          <option value="1">Conception Mécanique</option>
+          <option value="2">Fabrication Industrielle</option>
+          <option value="3">Énergétique</option>
+        </select>
+        <button type="submit" id="btnSubmitEtudiant" class="btn-primary px-4 py-2 rounded-lg w-full">Ajouter</button>
+      </form>
+      <ul class="space-y-2">
+        ${etudiants.length === 0 
+          ? `<li class="text-center py-4 text-gray-500">Aucun étudiant trouvé</li>`
+          : etudiants.map(e => `
+              <li class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                <span class="text-gray-800">${e.nom} ${e.prenom} - ${e.email} (${e.login})</span>
+                <button onclick="deleteEtudiant(${e.id})" class="bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition">Supprimer</button>
+              </li>`).join('')
+        }
+      </ul>
+    </div>
+  `;
+}
+
+async function loadEtudiants() {
+  try {
+    const res = await fetch('http://localhost:3000/api/etudiants/mecanique');
+    const data = await res.json();
+    main.innerHTML = generateEtudiantsList(data);
+
+    const btnAdd = document.getElementById('btnAddEtudiant');
+    const form = document.getElementById('formEtudiant');
+    const btnSubmit = document.getElementById('btnSubmitEtudiant');
+
+    btnAdd.addEventListener('click', () => {
+      form.classList.toggle('hidden');
+      editEtudiantId = null;
+      btnSubmit.textContent = "Ajouter";
+      form.reset();
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nom = form.nom.value;
+      const prenom = form.prenom.value;
+      const email = form.email.value;
+      const login = form.login.value;
+      const mdp_hash = form.mdp_hash.value;
+      const id_specialite = form.id_specialite.value;
+
+      if (editEtudiantId) {
+        await fetch(`http://localhost:3000/api/etudiants/${editEtudiantId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, prenom, email, login, mdp_hash, id_specialite })
+        });
+      } else {
+        await fetch('http://localhost:3000/api/add-etudiant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ nom, prenom, email, login, mdp_hash, id_specialite })
+        });
+      }
+
+      loadEtudiants();
+      form.reset();
+      form.classList.add('hidden');
+      editEtudiantId = null;
+      btnSubmit.textContent = "Ajouter";
+    });
+
+  } catch (err) {
+    console.error('Erreur récupération étudiants:', err);
+    main.innerHTML = `<p class="text-red-500">Erreur de chargement des étudiants</p>`;
+  }
+}
+
+async function deleteEtudiant(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cet étudiant ?")) return;
+  const res = await fetch(`http://localhost:3000/api/etudiants/${id}`, { method: "DELETE" });
+  const data = await res.json();
+  if (data.success) {
+    alert("Étudiant supprimé");
+    loadEtudiants();
+  } else {
+    alert("Erreur : " + data.error);
+  }
+}
+
+async function loadEnseignants() {
+  try {
+    const res = await fetch('http://localhost:3000/api/enseignants/mecanique', { credentials: "include" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const enseignants = Array.isArray(data) ? data : [];
+
+    main.innerHTML = `
+      <div class="card p-6">
+        <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+          <i class="fas fa-chalkboard-teacher text-blue-600"></i> Enseignants
+        </h3>
+        <button id="btnAddEnseignant" class="btn-primary mb-4 px-4 py-2 rounded-lg">Ajouter Enseignant</button>
+        <form id="formEnseignant" class="mb-6 space-y-3 hidden">
+          <input type="text" name="nom" placeholder="Nom" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <input type="text" name="prenom" placeholder="Prénom" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <input type="email" name="email" placeholder="Email" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <input type="text" name="login" placeholder="Login" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <input type="password" name="mdp_hash" placeholder="Mot de passe" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <button type="submit" class="btn-primary px-4 py-2 rounded-lg w-full">Ajouter</button>
+        </form>
+        <ul class="space-y-2">
+          ${enseignants.length === 0
+            ? `<li class="text-center py-4 text-gray-500">Aucun enseignant trouvé</li>`
+            : enseignants.map(e => `
+                <li class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                  <span class="text-gray-800">${e.nom} ${e.prenom} - ${e.email} (${e.login})</span>
+                  <button onclick="deleteEnseignant(${e.id})" class="bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition">Supprimer</button>
+                </li>`).join('')
+          }
+        </ul>
+      </div>
+    `;
+
+    const btnAdd = document.getElementById('btnAddEnseignant');
+    const form = document.getElementById('formEnseignant');
+    btnAdd.addEventListener('click', () => form.classList.toggle('hidden'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const addRes = await fetch('http://localhost:3000/api/add-enseignant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: "include",
+        body: JSON.stringify({
+          nom: form.nom.value,
+          prenom: form.prenom.value,
+          email: form.email.value,
+          login: form.login.value,
+          mdp_hash: form.mdp_hash.value
+        })
+      });
+      if (!addRes.ok) throw new Error(`HTTP ${addRes.status}`);
+      loadEnseignants();
+      form.reset();
+      form.classList.add('hidden');
+    });
+  } catch (err) {
+    main.innerHTML = `<p class="text-red-500">Erreur : ${err.message}</p>`;
+  }
+}
+
+async function deleteEnseignant(id) {
+  if (!confirm("Voulez-vous vraiment supprimer cet enseignant ?")) return;
+  try {
+    const res = await fetch(`http://localhost:3000/api/enseignant/${id}`, {
+      method: "DELETE",
+      credentials: "include"
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert("Enseignant supprimé !");
+      loadEnseignants();
+    } else {
+      alert("Erreur : " + data.error);
+    }
+  } catch (err) {
+    alert("Erreur : " + err.message);
+  }
+}
+
+function generateSpecialitesList(specialites) {
+  return `
+    <div class="card p-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-tools text-blue-600"></i> Spécialités
+      </h3>
+      <button id="btnAddSpecialite" class="btn-primary mb-4 px-4 py-2 rounded-lg">Ajouter Spécialité</button>
+      <form id="formSpecialite" class="mb-6 space-y-3 hidden">
+        <input type="text" name="nom" placeholder="Nom spécialité" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <button type="submit" class="btn-primary px-4 py-2 rounded-lg w-full">Ajouter</button>
+      </form>
+      <table class="w-full border-collapse rounded-lg overflow-hidden">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-4 py-3 text-left">ID</th>
+            <th class="px-4 py-3 text-left">Nom</th>
+            <th class="px-4 py-3 text-left">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${specialites.length === 0 
+            ? `<tr><td colspan="3" class="text-center py-4 text-gray-500">Aucune spécialité</td></tr>` 
+            : specialites.map(s => `
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3">${s.id}</td>
+                  <td class="px-4 py-3">${s.nom}</td>
+                  <td class="px-4 py-3">
+                    <button class="bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition" data-id="${s.id}">Supprimer</button>
+                  </td>
+                </tr>`).join('')
+          }
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function loadSpecialites() {
+  try {
+    const res = await fetch('http://localhost:3000/api/specialites?id_departement=2');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const specialites = await res.json();
+    main.innerHTML = generateSpecialitesList(specialites);
+
+    const btnAdd = document.getElementById('btnAddSpecialite');
+    const form = document.getElementById('formSpecialite');
+    btnAdd.addEventListener('click', () => form.classList.toggle('hidden'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const addRes = await fetch('http://localhost:3000/api/add-specialite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nom: form.nom.value })
+      });
+      if (!addRes.ok) {
+        alert('Erreur ajout');
+        return;
+      }
+      loadSpecialites();
+      form.reset();
+      form.classList.add('hidden');
+    });
+
+    document.querySelectorAll('button[data-id]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.getAttribute('data-id');
+        if (!confirm('Supprimer ?')) return;
+        await fetch(`http://localhost:3000/api/delete-specialite/${id}`, { method: 'DELETE' });
+        loadSpecialites();
+      });
+    });
+  } catch(err) {
+    main.innerHTML = `<p class="text-red-500">Erreur : ${err.message}</p>`;
+  }
+}
+
+function generateChefsList(chefs) {
+  return `
+    <div class="card p-6">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-user-tie text-blue-600"></i> Chefs
+      </h3>
+      <button id="btnAddChef" class="btn-primary mb-4 px-4 py-2 rounded-lg">Ajouter Chef</button>
+      <form id="formChef" class="mb-6 space-y-3 hidden">
+        <p id="chefErrorMsg" class="text-red-500 text-sm hidden"></p>
+        <input type="text" name="nom" placeholder="Nom" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="text" name="prenom" placeholder="Prénom" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="email" name="email" placeholder="Email" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="text" name="login" placeholder="Login" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <input type="password" name="mdp" placeholder="Mot de passe" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <button type="submit" class="btn-primary px-4 py-2 rounded-lg w-full">Ajouter</button>
+      </form>
+      <table class="w-full border-collapse rounded-lg overflow-hidden">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-4 py-3 text-left">Nom</th>
+            <th class="px-4 py-3 text-left">Prénom</th>
+            <th class="px-4 py-3 text-left">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${chefs.length === 0 
+            ? `<tr><td colspan="3" class="text-center py-4 text-gray-500">Aucun chef</td></tr>` 
+            : chefs.map(c => `
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3">${c.nom}</td>
+                  <td class="px-4 py-3">${c.prenom}</td>
+                  <td class="px-4 py-3">
+                    <button class="btnDeleteChef bg-red-500 text-white px-3 py-1 rounded-lg hover:bg-red-600 transition" data-id="${c.id}">Supprimer</button>
+                  </td>
+                </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+async function loadChefs() {
+  try {
+    const res = await fetch('http://localhost:3000/api/chefs');
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const chefs = await res.json();
+    main.innerHTML = generateChefsList(chefs);
+
+    const btnAdd = document.getElementById('btnAddChef');
+    const form = document.getElementById('formChef');
+    const errorMsg = document.getElementById('chefErrorMsg');
+
+    btnAdd.addEventListener('click', () => form.classList.toggle('hidden'));
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const addRes = await fetch('http://localhost:3000/api/add-chef', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nom: form.nom.value,
+            prenom: form.prenom.value,
+            email: form.email.value,
+            login: form.login.value,
+            mdp: form.mdp.value
+          })
+        });
+        const response = await addRes.json();
+        if (!addRes.ok) {
+          errorMsg.textContent = response.message || "Erreur";
+          errorMsg.classList.remove("hidden");
+          return;
+        }
+        errorMsg.classList.add("hidden");
+        form.reset();
+        form.classList.add("hidden");
+        loadChefs();
+      } catch(err) {
+        errorMsg.textContent = "Erreur serveur";
+        errorMsg.classList.remove("hidden");
+      }
+    });
+
+    document.querySelectorAll('.btnDeleteChef').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const id = btn.dataset.id;
+        if (!confirm("Supprimer ?")) return;
+        await fetch(`http://localhost:3000/api/delete-chef/${id}`, { method: 'DELETE' });
+        loadChefs();
+      });
+    });
+  } catch (err) {
+    main.innerHTML = `<p class="text-red-500">Erreur</p>`;
+  }
+}
+
+async function loadNiveaux() {
+  try {
+    // 1️⃣ récupérer les spécialités du département Mécanique (id=2)
+    const specialitesRes = await fetch('http://localhost:3000/api/specialites?departement=2');
+
+    let specialites = await specialitesRes.json();
+    if (!Array.isArray(specialites)) specialites = [];
+
+    // 2️⃣ récupérer tous les niveaux
+    const niveauxRes = await fetch('http://localhost:3000/api/niveaux');
+    let niveaux = await niveauxRes.json();
+    if (!Array.isArray(niveaux)) niveaux = [];
+
+    // 3️⃣ Générer le HTML
+    main.innerHTML = generateNiveauxList(niveaux, specialites);
+
+    const form = document.getElementById('formNiveau');
+    const errorMsg = document.getElementById('niveauErrorMsg');
+    const selectSpecialite = form.querySelector('select[name="id_specialite"]');
+
+    // 4️⃣ remplir le select
+   async function loadSpecialitesMecanique() {
+  try {
+const resSpec = await fetch('http://localhost:3000/api/specialites?departement=2');
+const specialites = await resSpec.json();
+console.log("Spécialités reçues :", specialites);
+// 🔹
+    
+   
+    if (!Array.isArray(specialites)) specialites = [];
+
+    const selectSpecialite = document.querySelector('select[name="id_specialite"]');
+    selectSpecialite.innerHTML = '<option value="">-- Choisir une spécialité --</option>';
+
+    specialites.forEach(s => {
+      selectSpecialite.innerHTML += `<option value="${s.id}">${s.nom}</option>`;
+    });
+
+  } catch (err) {
+    console.error("Erreur chargement spécialités :", err);
+  }
+}
+
+
+    // 5️⃣ listener submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nom = form.nom.value.trim();
+      const id_specialite = selectSpecialite.value;
+
+      if (!nom || !id_specialite) {
+        errorMsg.textContent = "Le nom et la spécialité sont obligatoires";
+        errorMsg.classList.remove("hidden");
+        return;
+      }
+
+      const addRes = await fetch('http://localhost:3000/api/add-niveau', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nom, id_specialite })
+      });
+
+      const response = await addRes.json();
+      if (!addRes.ok) {
+        errorMsg.textContent = response.message || "Erreur";
+        errorMsg.classList.remove("hidden");
+        return;
+      }
+
+      errorMsg.classList.add("hidden");
+      form.reset();
+      loadNiveaux(); // recharge les niveaux
+    });
+
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `<p class="text-red-500">Erreur : ${err.message}</p>`;
+  }
+}
+
+// Générer le HTML du tableau niveaux
+function generateNiveauxList(niveaux, specialites) {
+  const specMap = {};
+  specialites.forEach(s => specMap[s.id] = s.nom);
+
+  return `
+    <div class="card p-6 max-w-2xl mx-auto">
+      <h3 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <i class="fas fa-layer-group text-blue-600"></i> Niveaux
+      </h3>
+      <form id="formNiveau" class="mb-6 space-y-3">
+        <p id="niveauErrorMsg" class="text-red-500 text-sm hidden"></p>
+        <input type="text" name="nom" placeholder="Nom du niveau" required class="input-field border px-3 py-2 rounded-lg w-full">
+        <select name="id_specialite" required class="input-field border px-3 py-2 rounded-lg w-full">
+          <option value="">-- Choisir une spécialité --</option>
+        </select>
+        <button type="submit" class="btn-primary px-4 py-2 rounded-lg w-full">Ajouter</button>
+      </form>
+      <table class="w-full border-collapse rounded-lg overflow-hidden">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-4 py-3 text-left">Nom du Niveau</th>
+            <th class="px-4 py-3 text-left">Spécialité</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${niveaux.length === 0
+            ? `<tr><td colspan="2" class="text-center py-4 text-gray-500">Aucun niveau</td></tr>`
+            : niveaux.map(n => `
+                <tr class="border-b hover:bg-gray-50">
+                  <td class="px-4 py-3">${n.nom}</td>
+                  <td class="px-4 py-3">${specMap[n.id_specialite] || ""}</td>
+                </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+
+async function loadSalles() {
+  try {
+    const res = await fetch('http://localhost:3000/api/salles/departement/2');
+    if (!res.ok) throw new Error("Erreur salles");
+
+    const salles = await res.json();
+
+    main.innerHTML = `
+      <div class="card p-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-door-closed text-blue-600"></i> Salles
+          </h3>
+          <button onclick="showAddSalleForm()" class="btn-primary px-4 py-2 rounded-lg">Ajouter Salle</button>
+        </div>
+
+        <table class="w-full border-collapse rounded-lg overflow-hidden">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-4 py-3 text-left">Code</th>
+              <th class="px-4 py-3 text-left">Type</th>
+              <th class="px-4 py-3 text-left">Capacité</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${salles.length === 0
+              ? `<tr><td colspan="3" class="text-center py-4 text-gray-500">Aucune salle</td></tr>`
+              : salles.map(s => `
+                  <tr class="border-b hover:bg-gray-50">
+                    <td class="px-4 py-3">${s.code}</td>
+                    <td class="px-4 py-3">${s.type}</td>
+                    <td class="px-4 py-3">${s.capacite}</td>
+                  </tr>`).join('')
+            }
+          </tbody>
+        </table>
+      </div>
+    `;
+
+  } catch (err) {
+    main.innerHTML = `<p class="text-red-500">Erreur : ${err.message}</p>`;
+  }
+}
+
+function showAddSalleForm() {
+  main.innerHTML = `
+    <div class="card p-6 max-w-2xl mx-auto">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Ajouter une Salle</h2>
+      <form id="addSalleForm" class="space-y-4">
+        <input type="text" id="code" placeholder="Code (ex: S101)" class="input-field border px-3 py-2 rounded-lg w-full" required>
+        <input type="text" id="type" placeholder="Type (Amphi / TP)" class="input-field border px-3 py-2 rounded-lg w-full" required>
+        <input type="number" id="capacite" placeholder="Capacité" class="input-field border px-3 py-2 rounded-lg w-full" required>
+        <div class="flex justify-between gap-3">
+          <button type="button" onclick="loadSalles()" class="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500 transition flex-1">Annuler</button>
+          <button type="submit" class="btn-primary px-4 py-2 rounded-lg flex-1">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  document.getElementById('addSalleForm').onsubmit = saveSalle;
+}
+
+async function saveSalle(e) {
+  e.preventDefault();
+
+  const data = {
+    code: document.getElementById('code').value,
+    type: document.getElementById('type').value,
+    capacite: document.getElementById('capacite').value,
+    id_departement: 2
+  };
+
+  try {
+    const res = await fetch('http://localhost:3000/api/salles/add', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+
+    if (!res.ok) throw new Error("Erreur ajout");
+
+    alert("Salle ajoutée !");
+    loadSalles();
+
+  } catch (err) {
+    alert("Erreur: " + err.message);
+  }
+}
+
+document.getElementById('btnSpecialites').addEventListener('click', loadSpecialites);
+document.getElementById('btnEtudiants').addEventListener('click', loadEtudiants);
+document.getElementById('btnEnseignants').addEventListener('click', loadEnseignants);
+document.getElementById('btnChefs').addEventListener('click', loadChefs);
+document.getElementById('btnNiveaux').addEventListener('click', loadNiveaux);
+document.getElementById('btnSalles').addEventListener('click', loadSalles);
+document.getElementById('btnEvenements').addEventListener('click', () => {
+  main.innerHTML = `
+    <!-- Bouton Créer événement -->
+    <div class="mb-6">
+      <button id="btnCreateEventMain" class="btn-primary px-6 py-3 rounded-lg font-medium inline-flex items-center gap-2">
+        <i class="fas fa-calendar-plus"></i> Créer un événement
+      </button>
+    </div>
+
+    <!-- Conteneur formulaire -->
+    <div id="eventFormContainerMain" class="mb-6"></div>
+
+    <!-- Message si aucun événement -->
+    <div id="noEventMsgMain" class="card p-12 text-center hidden">
+      <i class="fas fa-calendar-times text-gray-300 text-6xl mb-4"></i>
+      <h3 class="text-xl font-semibold text-gray-600 mb-2">Aucun événement</h3>
+      <p class="text-gray-500">Commencez par créer votre premier événement</p>
+    </div>
+
+    <!-- Liste des événements en cartes -->
+    <div id="eventsListMain" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  `;
+  
+  // Réinitialiser les événements
+  const btnCreate = document.getElementById('btnCreateEventMain');
+  const formContainer = document.getElementById('eventFormContainerMain');
+  const eventList = document.getElementById('eventsListMain');
+  const noEvent = document.getElementById('noEventMsgMain');
+  
+  async function loadEventsMain() {
+    try {
+      const res = await fetch('http://localhost:3000/api/evenements');
+      if (!res.ok) throw new Error("Erreur");
+      const events = await res.json();
+
+      if (events.length === 0) {
+        eventList.innerHTML = '';
+        noEvent.classList.remove('hidden');
+        return;
+      }
+
+      noEvent.classList.add('hidden');
+      
+      eventList.innerHTML = events.map(ev => `
+        <div class="card p-6 hover:shadow-lg transition">
+          <div class="flex justify-between items-start mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl ${ev.type === 'Étudiant' ? 'bg-blue-50' : ev.type === 'Enseignant' ? 'bg-green-50' : 'bg-purple-50'} flex items-center justify-center">
+                <i class="fas ${ev.type === 'Étudiant' ? 'fa-user-graduate text-blue-700' : ev.type === 'Enseignant' ? 'fa-chalkboard-teacher text-green-700' : 'fa-user-tie text-purple-700'} text-xl"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-gray-800 text-lg">${ev.titre}</h3>
+                <p class="text-sm text-gray-500"><i class="far fa-calendar mr-1"></i>${ev.date}</p>
+              </div>
+            </div>
+          </div>
+          
+          ${ev.description ? `<p class="text-gray-600 mb-4 text-sm">${ev.description}</p>` : ''}
+          
+          <div class="flex justify-between items-center pt-4 border-t border-gray-100">
+            <span class="px-3 py-1 rounded-full text-xs font-medium border ${ev.type === 'Étudiant' ? 'bg-blue-50 border-blue-200 text-blue-700' : ev.type === 'Enseignant' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-purple-50 border-purple-200 text-purple-700'}">
+              ${ev.type}
+            </span>
+            <button class="text-red-500 hover:text-red-700 transition" onclick="deleteEventMain(${ev.id})">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  window.deleteEventMain = async function(id) {
+    if (!confirm("Supprimer cet événement ?")) return;
+    try {
+      await fetch(`http://localhost:3000/api/delete-evenement/${id}`, { method: 'DELETE' });
+      loadEventsMain();
+    } catch (err) {
+      alert("Erreur : " + err.message);
+    }
+  };
+
+  btnCreate.addEventListener('click', () => {
+    const isFormVisible = formContainer.innerHTML !== '';
+    
+    if (isFormVisible) {
+      formContainer.innerHTML = '';
+      return;
+    }
+
+    formContainer.innerHTML = `
+      <div class="card p-6 mb-6">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="fas fa-calendar-plus text-blue-600"></i> Nouvel événement
+          </h3>
+          <button onclick="document.getElementById('eventFormContainerMain').innerHTML=''" class="text-gray-400 hover:text-gray-600">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+        
+        <form id="formEventMain" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-gray-700 font-medium mb-2">Titre</label>
+            <input type="text" name="titre" placeholder="Titre de l'événement" required class="input-field border px-4 py-2.5 rounded-lg w-full">
+          </div>
+          
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Date</label>
+            <input type="date" name="date" required class="input-field border px-4 py-2.5 rounded-lg w-full">
+          </div>
+          
+          <div>
+            <label class="block text-gray-700 font-medium mb-2">Public cible</label>
+            <select name="type" required class="input-field border px-4 py-2.5 rounded-lg w-full">
+              <option value="">-- Choisir --</option>
+              <option value="Étudiant">Étudiant</option>
+              <option value="Enseignant">Enseignant</option>
+              <option value="Chef">Chef</option>
+            </select>
+          </div>
+          
+          <div class="md:col-span-2">
+            <label class="block text-gray-700 font-medium mb-2">Description</label>
+            <textarea name="description" placeholder="Description de l'événement" rows="4" class="input-field border px-4 py-2.5 rounded-lg w-full"></textarea>
+          </div>
+          
+          <div class="md:col-span-2">
+            <button type="submit" class="btn-primary px-6 py-3 rounded-lg font-medium w-full">
+              <i class="fas fa-save mr-2"></i> Enregistrer l'événement
+            </button>
+          </div>
+        </form>
+      </div>
+    `;
+
+    const formEvent = document.getElementById('formEventMain');
+    formEvent.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch('http://localhost:3000/api/add-evenement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            titre: formEvent.titre.value,
+            type: formEvent.type.value,
+            date: formEvent.date.value,
+            description: formEvent.description.value
+          })
+        });
+        if (!res.ok) throw new Error("Erreur");
+        formContainer.innerHTML = '';
+        loadEventsMain();
+        alert("Événement ajouté !");
+      } catch (err) {
+        alert("Erreur : " + err.message);
+      }
+    });
+  });
+
+  loadEventsMain();
+});
+
+//gere evenement
+// Références
+const btnEvenements = document.getElementById('btnEvenements');
+const mainContent = document.getElementById('main-content');
+
+// Gestion clic Événements
+btnEvenements.addEventListener('click', async () => {
+  mainContent.innerHTML = '';
+
+  // Header + bouton Ajouter
+  const headerDiv = document.createElement('div');
+  headerDiv.className = 'flex items-center justify-between mb-6';
+  headerDiv.innerHTML = `
+    <h2 class="text-3xl font-bold text-gray-800">Événements</h2>
+    <button id="btnAddEvent" class="btn-primary px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+      <i class="fas fa-plus"></i> Ajouter un événement
+    </button>
+  `;
+  mainContent.appendChild(headerDiv);
+
+  // Tableau des événements
+  const tableDiv = document.createElement('div');
+  tableDiv.className = 'overflow-x-auto';
+  tableDiv.innerHTML = `
+    <table class="min-w-full bg-white border border-gray-200">
+      <thead class="bg-gray-100">
+        <tr>
+          <th class="py-2 px-4 border-b text-left">Titre</th>
+          <th class="py-2 px-4 border-b text-left">Type</th>
+          <th class="py-2 px-4 border-b text-left">Date</th>
+          <th class="py-2 px-4 border-b text-left">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="eventsTableBody"></tbody>
+    </table>
+  `;
+  mainContent.appendChild(tableDiv);
+
+  // Charger les événements depuis l'API
+  try {
+    const res = await fetch('http://localhost:3000/api/evenements');
+    const events = await res.json();
+    const tbody = document.getElementById('eventsTableBody');
+
+    if(events.length === 0){
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="4" class="text-center py-4 text-gray-500">Aucun événement</td>
+        </tr>
+      `;
+      return;
+    }
+
+    events.forEach(event => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="py-2 px-4 border-b">${event.title}</td>
+        <td class="py-2 px-4 border-b">${event.type}</td>
+        <td class="py-2 px-4 border-b">${event.date}</td>
+        <td class="py-2 px-4 border-b flex gap-2">
+          <button class="text-green-600 hover:underline">Modifier</button>
+          <button class="text-red-600 hover:underline">Supprimer</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch(err) {
+    console.error(err);
+  }
+
+  // Bouton Ajouter événement
+  const btnAddEvent = document.getElementById('btnAddEvent');
+  btnAddEvent.addEventListener('click', () => {
+    // Afficher un formulaire pour ajouter un événement
+    mainContent.innerHTML = `
+      <h2 class="text-3xl font-bold text-gray-800 mb-4">Ajouter un événement</h2>
+      <form id="addEventForm" class="bg-white p-6 rounded-lg shadow-md max-w-md">
+        <label class="block mb-2 font-medium">Titre</label>
+        <input type="text" name="title" class="w-full mb-4 px-3 py-2 border rounded-lg" required>
+
+        <label class="block mb-2 font-medium">Type</label>
+        <select name="type" class="w-full mb-4 px-3 py-2 border rounded-lg" required>
+          <option value="">-- Sélectionner --</option>
+          <option value="Étudiant">Étudiant</option>
+          <option value="Enseignant">Enseignant</option>
+          <option value="Chef">Chef</option>
+        </select>
+
+        <label class="block mb-2 font-medium">Date</label>
+        <input type="date" name="date" class="w-full mb-4 px-3 py-2 border rounded-lg" required>
+
+        <button type="submit" class="btn-primary px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+          <i class="fas fa-plus"></i> Ajouter
+        </button>
+      </form>
+    `;
+
+    // Gestion de l'envoi du formulaire
+    const form = document.getElementById('addEventForm');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = {
+        title: formData.get('title'),
+        type: formData.get('type'),
+        date: formData.get('date')
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/api/evenements', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if(!res.ok) throw new Error('Erreur lors de la création');
+
+        alert('Événement ajouté !');
+        btnEvenements.click(); // recharger la liste
+      } catch(err) {
+        console.error(err);
+        alert('Erreur lors de l\'ajout');
+      }
+    });
+  });
+});
+</script>
+
+</body>
+</html>

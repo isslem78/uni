@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Chef - Emploi du Temps</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .pause { background-color: #e0f2fe; text-align:center; color:#1e3a8a; font-weight:500; }
+  .table-cell { border:1px solid #cbd5e1; padding:4px; min-width:120px; vertical-align:top; background:#f8fafc; }
+  .table-cell select { width:100%; padding:2px; font-size:14px; margin-bottom:2px; border:1px solid #cbd5e1; border-radius:4px; }
+  #resume { margin-top:20px; background:#e0f2fe; padding:10px; border:1px solid #60a5fa; border-radius:6px; }
+</style>
+</head>
+<body class="bg-gray-100">
+
+<header class="bg-sky-400 text-white p-4 flex justify-between items-center sticky top-0 shadow-md">
+  <div class="flex items-center gap-4">
+    <button onclick="history.back()" class="bg-white text-sky-400 px-3 py-1 rounded hover:bg-gray-100">← Retour</button>
+    <h1 class="font-bold text-lg">Dashboard Chef - Emploi du Temps</h1>
+  </div>
+  <button onclick="logout()" class="bg-blue-700 px-3 py-1 rounded hover:bg-blue-800">Déconnexion</button>
+</header>
+
+<main id="main-content" class="p-6 overflow-auto"></main>
+
+<script>
+async function fetchData(endpoint){
+  const res = await fetch(endpoint);
+  return await res.json();
+}
+
+async function loadEmploi(){
+  // Récupérer info chef connecté (ex: depuis session)
+  const chef = await fetchData('/chef'); // {id:6, nom:"Sami", id_departement:1}
+  const id_departement_chef = chef.id_departement;
+
+  // Récupérer données filtrées depuis backend
+  const enseignantsChef = await fetchData(`/enseignants/${id_departement_chef}`);
+  const matieresChef = await fetchData(`/matieres/${id_departement_chef}`);
+  const niveauxChef = await fetchData(`/niveaux/${id_departement_chef}`);
+  const salles = await fetchData('/salles');
+
+  const main = document.getElementById('main-content');
+
+  let html = `<h2 class="text-xl font-bold mb-4 text-sky-600">Emploi du temps</h2>`;
+
+  html += `<div class="mb-4">
+    <label class="mr-2 font-medium">Niveau :</label>
+    <select id="niveauSelect" class="border p-1 rounded">
+      ${niveauxChef.map(n=>`<option value="${n.id}">${n.nom}</option>`).join('')}
+    </select>
+  </div>`;
+
+  const jours = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi"];
+  const heures = [
+    {debut:"08:00", fin:"10:00"}, 
+    {debut:"10:00", fin:"12:00"},
+    {debut:"12:00", fin:"14:00", pause:true}, 
+    {debut:"14:00", fin:"16:00"}
+  ];
+
+  html += `<div class="overflow-auto rounded shadow bg-white p-2">
+    <table class="table-auto border-collapse border w-full text-sm" id="emploiTable">
+      <thead>
+        <tr class="bg-gray-200">
+          <th class="p-2 border">Heure</th>
+          ${jours.map(j=>`<th class="p-2 border">${j}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>`;
+
+  heures.forEach(h=>{
+    html += `<tr>`;
+    html += `<td class="table-cell font-semibold bg-gray-50">${h.debut} - ${h.fin}</td>`;
+
+    jours.forEach(j=>{
+      if(h.pause){
+        html += `<td class="table-cell pause">Pause déjeuner</td>`;
+      } else {
+        html += `<td class="table-cell">
+          <select class="salleSelect">
+            <option value="">Salle</option>
+            ${salles.map(s=>`<option value="${s.id}">${s.code}</option>`).join('')}
+          </select>
+          <select class="enseignantSelect">
+            <option value="">Enseignant</option>
+            ${enseignantsChef.map(e=>`<option value="${e.id}">${e.nom}</option>`).join('')}
+          </select>
+          <select class="matiereSelect">
+            <option value="">Matière</option>
+            ${matieresChef.map(m=>`<option value="${m.id}">${m.nom}</option>`).join('')}
+          </select>
+        </td>`;
+      }
+    });
+
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+  html += `<button onclick="enregistrerEmploi()" class="mt-4 bg-sky-500 text-white px-4 py-2 rounded hover:bg-sky-600">Enregistrer</button>`;
+  html += `<div id="resume"></div>`;
+
+  main.innerHTML = html;
+}
+
+function logout(){ alert("Déconnexion !"); }
+
+function enregistrerEmploi(){
+  const table = document.getElementById('emploiTable');
+  const resumeDiv = document.getElementById('resume');
+
+  const jours = Array.from(table.querySelectorAll('thead th')).slice(1).map(th=>th.innerText);
+  const lignes = Array.from(table.querySelectorAll('tbody tr'));
+
+  let html = `<h3 class="font-bold mb-2 text-sky-600">Résumé Emploi du Temps :</h3>`;
+  html += `<table class="table-auto border-collapse border w-full text-sm">
+            <thead>
+              <tr class="bg-gray-200">
+                <th class="p-2 border">Heure</th>
+                ${jours.map(j=>`<th class="p-2 border">${j}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>`;
+
+  lignes.forEach(tr=>{
+    const heure = tr.children[0].innerText;
+    html += `<tr>`;
+    html += `<td class="table-cell font-semibold">${heure}</td>`;
+
+    Array.from(tr.children).slice(1).forEach(td=>{
+      const s = td.querySelector('.salleSelect');
+      const e = td.querySelector('.enseignantSelect');
+      const m = td.querySelector('.matiereSelect');
+
+      if(s && e && m){
+        html += `<td class="table-cell">
+                   <b>${m.value ? m.selectedOptions[0].text : ""}</b><br>
+                   ${e.value ? e.selectedOptions[0].text : ""}<br>
+                   ${s.value ? s.selectedOptions[0].text : ""}</td>`;
+      } else {
+        html += `<td class="table-cell pause">Pause</td>`;
+      }
+    });
+
+    html += `</tr>`;
+  });
+
+  html += `</tbody></table>`;
+  resumeDiv.innerHTML = html;
+}
+
+// Charger emploi du temps
+loadEmploi();
+</script>
+</body>
+</html>

@@ -1,151 +1,505 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Chef</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chef Dashboard — Interface moderne</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            primary: '#38bdf8', // Bleu ciel
-            darkGray: '#1f2937',
-          }
-        }
+  <style>
+    :root {
+      --accent: #2563eb;
+      --muted: #6b7280;
+      --sidebar-bg: #ffffff;
+      --content-bg: #f9fafb;
+    }
+
+    /* Sidebar avec transition */
+    .sidebar {
+      width: 230px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid #e5e7eb;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      height: calc(100vh - 64px);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      z-index: 20;
+    }
+    .sidebar.active {
+      transform: translateX(0);
+    }
+
+    /* Desktop: sidebar toujours visible */
+    @media (min-width: 768px) {
+      .sidebar {
+        transform: translateX(0);
+        position: static;
       }
     }
-  </script>
+
+    .menu-item { padding: 0.75rem 1rem; cursor: pointer; transition: background .2s; }
+    .menu-item:hover { background: #e5e7eb; }
+    .menu-item.active { background: var(--accent); color: white; }
+  </style>
 </head>
+<body class="bg-[var(--content-bg)] text-gray-800 font-sans">
 
-<body class="bg-gray-100 dark:bg-darkGray min-h-screen font-sans transition-colors duration-500">
+<!-- Navbar -->
+<!-- Navbar -->
+<header class="bg-sky-400 border-b p-4 flex justify-end items-center sticky top-0 z-30 shadow-sm">
+  <!-- Bouton déconnexion à droite -->
+  <button onclick="logout()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+    Déconnexion
+  </button>
+</header>
 
-  <!-- Navbar -->
-  <nav class="w-full bg-white dark:bg-gray-800 shadow-md p-4 flex justify-between items-center fixed top-0 left-0 z-10">
-    <h1 class="text-2xl font-semibold text-gray-800 dark:text-white">Bienvenue, Chef 👋</h1>
-    <div class="flex items-center gap-4">
-      <button id="toggleDark" class="px-3 py-1 bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 rounded-md hover:bg-gray-300 dark:hover:bg-gray-600 transition">
-        🌙
-      </button>
-      <button onclick="window.location.href='/logout'" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition">
-        🔒 Déconnexion
-      </button>
-    </div>
-  </nav>
 
-  <div class="flex pt-24 h-screen">
-    <!-- Menu gauche -->
-    <div class="w-64 bg-white dark:bg-gray-900 shadow-lg rounded-r-2xl p-6 flex flex-col space-y-4 transition-colors duration-500">
-      <h2 class="text-xl font-bold text-gray-800 dark:text-primary mb-4">Menu du Chef</h2>
+<!-- Structure principale -->
+<div class="flex min-h-[calc(100vh-64px)]">
 
-      <button onclick="toggleNotifications()" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm relative">
-        🔔 Notifications
-        <span id="notifBadge" class="absolute top-2 right-4 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full hidden">0</span>
-      </button>
+  <!-- Sidebar -->
+  <aside class="sidebar hidden md:flex flex-col">
+    <nav class="flex-1 p-3 space-y-2">
+      <div class="menu-item" onclick="setActive(this); loadHome()">🏠 Accueil</div>
+      <div class="menu-item" onclick="setActive(this); loadNotifications()">🔔 Notifications</div>
+      <div class="menu-item" onclick="setActive(this); loadMessagerie()">💬 Messagerie</div>
+      <div class="menu-item" onclick="setActive(this); loadAbsences()">📋 Absences</div>
+<div class="menu-item" onclick="window.location.href='emploi.html'">🗓️ Emploi de temps</div>
 
-      <button id="btnMessagerie" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
-        💬 Messagerie
-      </button>
+      <div class="menu-item" onclick="setActive(this); loadParametres()">⚙️ Paramètres</div>
+    </nav>
+  </aside>
 
-      <button onclick="window.location.href='/gestion-etudiants'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
-        🎓 Étudiants
-      </button>
+  <!-- Main content -->
+  <main id="main-content" class="flex-1 p-6 overflow-y-auto">
+    <!-- Contenu dynamique chargé par JS -->
+  </main>
+</div>
 
-      <button onclick="window.location.href='/gestion-enseignants'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
-        🧑‍🏫 Enseignants
-      </button>
+<script>
+// Récupérer le chef connecté depuis le serveur
+async function getChefConnecte() {
+  try {
+    const response = await fetch('/api/me');
+    if (!response.ok) throw new Error('Non connecté');
+    const chef = await response.json();
+    return chef; // contient id, nom, email, role, etc.
+  } catch (err) {
+    console.error(err);
+    window.location.href = '/'; // redirection si pas connecté
+  }
+}
+let chefId = null;
+let currentContactId = null;
 
-      <button onclick="window.location.href='/emplois-du-temps'" class="w-full flex items-center justify-start gap-2 bg-primary/10 hover:bg-primary/20 text-gray-800 dark:text-white dark:bg-primary/20 py-3 px-4 rounded-xl font-medium transition duration-300 shadow-sm">
-        📅 Emplois du temps
-      </button>
-    </div>
+// Récupérer le chef connecté
+fetch('http://localhost:3000/api/me', { credentials: 'include' })
+  .then(res => res.json())
+  .then(user => {
+    chefId = user.id; // ← IMPORTANT : chefId doit être défini
+    console.log("Chef connecté :", chefId);
+  })
+  .catch(err => console.error('Erreur récupération chef:', err));
 
-    <!-- Section principale -->
-    <div class="flex-1 p-8 overflow-y-auto">
-      <div class="bg-white dark:bg-gray-900 shadow-2xl rounded-2xl p-8 transition-colors duration-500">
-        <h2 class="text-3xl font-bold text-gray-800 dark:text-primary mb-4">Notifications & Messages reçus</h2>
-        <p class="text-gray-600 dark:text-gray-300 mb-6">Suivez les derniers messages et alertes ici.</p>
 
-        <div id="notificationsPanel" class="bg-gray-100 dark:bg-darkGray p-6 rounded-xl shadow-inner transition-colors duration-500 max-h-[75vh] overflow-y-auto">
-          <h3 class="text-xl font-semibold text-gray-800 dark:text-primary mb-4">Messages reçus</h3>
-          <div id="messagesContainer" class="space-y-4">
-            <p class="text-gray-500 dark:text-gray-400">Aucun message.</p>
-          </div>
-        </div>
+// Exemple pour récupérer la liste des contacts automatiquement pour le chef connecté
+async function loadContacts() {
+  try {
+    const chef = await getChefConnecte();
+    if (!chef) return;
+
+    const response = await fetch('/api/chef/contacts');
+    if (!response.ok) throw new Error('Erreur serveur pour les contacts');
+
+    const contacts = await response.json();
+    
+    const container = document.getElementById('contacts-list');
+    container.innerHTML = ''; // vider le conteneur avant d'ajouter
+    
+    contacts.forEach(c => {
+      const div = document.createElement('div');
+      div.textContent = `${c.nom} ${c.prenom} (${c.role})`;
+      div.onclick = () => loadConversation(c.id); // charger conversation au clic
+      container.appendChild(div);
+    });
+
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+
+// Exemple pour récupérer la conversation avec un contact
+async function loadConversation(contactId) {
+  const response = await fetch(`/api/conversation/${contactId}`);
+  const messages = await response.json();
+  console.log('Conversation :', messages);
+}
+
+// Au chargement de la page
+loadContacts();
+
+
+
+// Déconnexion => redirection vers login.html
+function logout() {
+  window.location.href = "login.html";
+}
+
+// Active menu item
+function setActive(el) {
+  document.querySelectorAll(".menu-item").forEach(i => i.classList.remove("active"));
+  el.classList.add("active");
+}
+
+/* ----------- Contenus dynamiques ----------- */
+function loadHome() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="flex flex-col items-center justify-center w-full h-full"
+         style="background-image: url('https://external-content.duckduckgo.com/iu/?u=https%3A%2F%2Ftse2.mm.bing.net%2Fth%2Fid%2FOIP.188FAfuTNwyEH5TmJU7QYgHaLq%3Fcb%3Ducfimg2%26pid%3DApi%26ucfimg%3D1&f=1&ipt=76c478c9933d014ef204005ebe7decf9b8875c821c8d63a3e6dbccff7dae347c&ipo=images');
+                background-size: cover; 
+                background-position: center; 
+                background-repeat: no-repeat;">
+      <div class="w-full max-w-3xl p-8 card text-gray-100 text-center shadow-sm rounded">
+
+        <div class="mt-6 flex justify-center gap-3">
+         
       </div>
     </div>
-  </div>
+  `;
+}
 
-  <script>
-    // Mode sombre
-    const toggleDark = document.getElementById('toggleDark');
-    toggleDark.addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
-      localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-    });
-    if(localStorage.theme === 'dark') document.documentElement.classList.add('dark');
 
-    // Notifications
-    const messagesContainer = document.getElementById('messagesContainer');
-    const notifBadge = document.getElementById('notifBadge');
 
-    async function loadMessages() {
-      try {
-        const res = await fetch('/api/notifications-chef');
-        const messages = await res.json();
+function loadParametres() {
+  fetch(`http://localhost:3000/api/chef`)
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById('main-content').innerHTML = `
+        <div class="bg-white card p-4 max-w-md w-full mx-auto">
+          <h2 class="text-xl accent mb-3 text-center">Paramètres du Chef</h2>
+          <form id="chefForm" class="space-y-2">
+            <input type="text" id="nom" class="w-full p-2 border" value="${data.nom}" placeholder="Nom" required>
+            <input type="text" id="prenom" class="w-full p-2 border" value="${data.prenom}" placeholder="Prénom" required>
+            <input type="email" id="email" class="w-full p-2 border" value="${data.email}" placeholder="Email" required>
+            <input type="text" id="login" class="w-full p-2 border" value="${data.login}" placeholder="Login" required>
+            <input type="password" id="mdp" class="w-full p-2 border" placeholder="Mot de passe (laisser vide si inchangé)">
+            <button type="submit" class="w-full bg-blue-600 text-white p-2">Enregistrer</button>
+          </form>
+          <p id="message" class="mt-2 text-center text-green-600 font-medium"></p>
+        </div>
+      `;
 
-        messagesContainer.innerHTML = '';
-        if(messages.length === 0){
-          messagesContainer.innerHTML = '<p class="text-gray-500 dark:text-gray-400">Aucun message.</p>';
-          notifBadge.classList.add('hidden');
-          return;
-        }
+      document.getElementById('chefForm').addEventListener('submit', e => {
+        e.preventDefault();
 
+        const formData = {
+          nom: document.getElementById('nom').value,
+          prenom: document.getElementById('prenom').value,
+          email: document.getElementById('email').value,
+          login: document.getElementById('login').value,
+          mdp_hash: document.getElementById('mdp').value
+        };
+
+        fetch(`http://localhost:3000/api/chef`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        })
+        .then(res => res.json())
+        .then(res => { document.getElementById('message').textContent = res.message; })
+        .catch(() => { document.getElementById('message').textContent = 'Erreur lors de la mise à jour.'; });
+      });
+    })
+    .catch(() => { document.getElementById('main-content').textContent = 'Impossible de charger les paramètres.'; });
+}
+
+
+// -------------------- NOTIFICATIONS --------------------
+function loadNotifications() {
+  fetch(`http://localhost:3000/api/messages/chef`) // plus besoin de chefId
+    .then(res => res.json())
+    .then(messages => {
+      let html = `
+        <div class="bg-white card p-4 max-w-3xl w-full mx-auto">
+          <h2 class="text-2xl accent mb-4 text-center">Notifications</h2>
+          <ul class="space-y-2 max-h-[70vh] overflow-y-auto scrollable">
+      `;
+
+      if (messages.length === 0) {
+        html += `<li class="muted text-center py-6">Aucun message pour le moment.</li>`;
+      } else {
         messages.forEach(msg => {
-          const div = document.createElement('div');
-          div.className = 'p-4 bg-white dark:bg-gray-800 rounded-xl shadow-md transition-colors duration-500';
-          div.innerHTML = `
-            <p class="text-gray-800 dark:text-cyan-400 font-semibold">${msg.expediteur_nom} ${msg.expediteur_prenom}</p>
-            <p class="text-gray-700 dark:text-gray-200 mt-1">${msg.contenu}</p>
-            <p class="text-gray-500 dark:text-gray-400 text-sm mt-2">${new Date(msg.date).toLocaleString()}</p>
+          html += `
+            <li class="p-3 border card flex justify-between items-start">
+              <div>
+                <p class="text-gray-900 font-medium mb-1"><strong>${msg.expéditeur}</strong></p>
+                <p class="text-gray-700 text-base mb-1">${msg.texte}</p>
+                <p class="muted text-sm">${new Date(msg.date).toLocaleString()}</p>
+              </div>
+              <button onclick="deleteNotification(${msg.id})" class="ml-4 text-red-500 font-bold">✕</button>
+            </li>
           `;
-          messagesContainer.appendChild(div);
         });
-
-        notifBadge.textContent = messages.length;
-        notifBadge.classList.remove('hidden');
-
-      } catch(err){
-        messagesContainer.innerHTML = '<p class="text-red-500">Erreur lors du chargement des messages.</p>';
       }
+
+      html += `</ul></div>`;
+      document.getElementById('main-content').innerHTML = html;
+    })
+    .catch(() => {
+      document.getElementById('main-content').innerHTML = `
+        <div class="bg-white card p-4 max-w-md w-full text-center text-red-500">
+          Erreur lors du chargement des notifications.
+        </div>
+      `;
+    });
+}
+
+function deleteNotification(messageId) {
+  fetch(`http://localhost:3000/api/messages/${messageId}`, { method: 'DELETE' })
+    .then(res => res.json())
+    .then(data => {
+      alert(data.message || 'Notification supprimée !');
+      loadNotifications();
+    })
+    .catch(() => alert('Erreur lors de la suppression.'));
+}
+
+
+function loadMessagerie() {
+  const main = document.getElementById("main-content");
+  main.innerHTML = `<p class='muted text-center mt-10'>Chargement des contacts...</p>`;
+
+  fetch(`http://localhost:3000/api/chef/contacts`, { credentials: 'include' })
+    .then(res => res.json())
+    .then(contacts => {
+      if (!contacts || contacts.length === 0) {
+        main.innerHTML = `<p class='text-center muted mt-10'>Aucun contact trouvé dans votre département.</p>`;
+        return;
+      }
+
+      let html = `
+        <div class="grid grid-cols-3 gap-4 w-full h-[80vh]">
+          <!-- Liste des contacts -->
+          <div class="bg-white border card p-3 overflow-y-auto">
+            <h3 class="text-lg accent mb-2">Contacts</h3>
+            <input type="text" id="searchContact" placeholder="🔍 Rechercher un contact..." 
+                   class="w-full mb-2 p-2 border rounded" onkeyup="filterContacts()" />
+            <ul id="contact-list" class="space-y-1">
+              ${contacts.map(c => `
+                <li class="p-2 border rounded cursor-pointer contact-item" 
+                    data-name="${(c.nom + ' ' + c.prenom).toLowerCase()}" 
+                    onclick="openConversation(${c.id}, '${c.nom} ${c.prenom}')">
+                  <div class="font-medium">${c.nom} ${c.prenom}</div>
+                  <div class="muted text-sm">${c.role}</div>
+                </li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- Conversation -->
+          <div class="col-span-2 bg-white border card flex flex-col">
+            <div id="conversation-header" class="p-3 border-b font-semibold accent">Sélectionnez un contact</div>
+            <div id="conversation" class="flex-1 overflow-y-auto p-3"></div>
+            <div class="p-2 border-t flex gap-2">
+              <input id="messageInput" class="flex-1 border p-2 rounded" placeholder="Écrire un message...">
+              <button id="sendBtn" class="bg-blue-600 text-white px-4 py-1 rounded">Envoyer</button>
+            </div>
+          </div>
+        </div>
+      `;
+      main.innerHTML = html;
+    })
+    .catch(() => {
+      main.innerHTML = `<p class='text-center text-red-500 mt-10'>Erreur lors du chargement des contacts</p>`;
+    });
+}
+
+// Filtrer les contacts
+function filterContacts() {
+  const searchValue = document.getElementById("searchContact").value.toLowerCase();
+  document.querySelectorAll(".contact-item").forEach(contact => {
+    const name = contact.getAttribute("data-name");
+    contact.style.display = name.includes(searchValue) ? "block" : "none";
+  });
+}
+
+// Ouvrir une conversation
+function openConversation(contactId, contactName) {
+  currentContactId = contactId;  // ← Important !
+  document.getElementById("conversation-header").textContent = "Conversation avec " + contactName;
+  loadMessages();
+  document.getElementById("sendBtn").onclick = sendMessage;
+}
+
+// Charger les messages
+function loadMessages() {
+  if (!currentContactId) return;
+
+  fetch(`http://localhost:3000/api/conversation/${currentContactId}`, { credentials: 'include' })
+    .then(res => res.json())
+    .then(msgs => {
+      const convDiv = document.getElementById("conversation");
+      convDiv.innerHTML = msgs.map(m => `
+        <div class="p-2 mb-1 ${m.id_expediteur === chefId ? 'ml-auto bg-blue-100 text-right rounded' : 'mr-auto bg-gray-100 text-left rounded'}">
+          ${m.contenu}<br><small class="muted text-xs">${new Date(m.date).toLocaleString()}</small>
+        </div>`).join('');
+      convDiv.scrollTop = convDiv.scrollHeight;
+    });
+}
+
+// Envoyer un message
+function sendMessage() {
+  const contenu = document.getElementById("messageInput").value.trim();
+
+  if (!chefId) {
+    alert("Chef non identifié. Veuillez recharger la page.");
+    return;
+  }
+
+  if (!currentContactId) {
+    alert("Veuillez sélectionner un contact avant d’envoyer un message.");
+    return;
+  }
+
+  if (!contenu) return;
+
+  fetch("http://localhost:3000/api/messages", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id_expediteur: chefId,
+      id_destinataire: currentContactId,
+      contenu
+    }),
+    credentials: 'include'
+  })
+  .then(res => res.json())
+  .then(() => {
+    document.getElementById("messageInput").value = "";
+    loadMessages(); // Recharger les messages
+  })
+  .catch(err => console.error("Erreur envoi message :", err));
+}
+
+// ---------------------ABSENCES (Étudiants avec 3 ou 4 absences) --------------------
+async function loadAbsences() {
+  const main = document.getElementById('main-content');
+  main.innerHTML = `<p class="muted mt-2 mb-4 text-lg text-center">Chargement des absences des étudiants concernés...</p>`;
+
+  try {
+    // Récupérer le chef connecté
+    const chefResponse = await fetch('/api/me');
+    if (!chefResponse.ok) throw new Error("Chef non connecté");
+    const chef = await chefResponse.json();
+
+    // Récupérer les étudiants du même département
+    const res = await fetch(`http://localhost:3000/api/chef/${chef.id}/etudiants_absences`);
+    if (!res.ok) throw new Error("Erreur lors de la récupération des étudiants");
+    const etudiants = await res.json();
+
+    // Vérifier que la réponse est bien un tableau
+    if (!Array.isArray(etudiants)) {
+      main.innerHTML = `<p class="text-center text-red-500 mt-10 text-lg">❌ Données reçues invalides.</p>`;
+      return;
     }
 
-    function toggleNotifications() {
-      loadMessages();
+    // Filtrer uniquement ceux avec 3 ou 4 absences
+    const filtered = etudiants.filter(e => e.nombre_absences === 3 || e.nombre_absences === 4);
+
+    // Aucun étudiant concerné
+    if (filtered.length === 0) {
+      main.innerHTML = `
+        <div class="card p-6 border w-full text-center">
+          <h2 class="text-2xl text-gray-600 mb-3">Aucun étudiant trouvé 🎓</h2>
+          <p class="muted text-lg">Aucun étudiant avec 3 ou 4 absences dans votre département.</p>
+        </div>
+      `;
+      return;
     }
 
-    setInterval(loadMessages, 30000);
+    // Construction du tableau
+    let html = `
+      <div class="card p-4 border w-full">
+        <h2 class="text-2xl accent mb-4 text-center font-semibold">📋 Étudiants avec 3 ou 4 absences</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border text-sm">
+            <thead class="bg-gray-100 border-b">
+              <tr>
+                <th class="p-2 border text-left">Nom complet</th>
+                <th class="p-2 border text-left">Email</th>
+                <th class="p-2 border text-center">Nombre d'absences</th>
+                <th class="p-2 border text-center">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+    `;
 
-    // Messagerie
-    document.getElementById('btnMessagerie').addEventListener('click', async () => {
-      try {
-        const res = await fetch('/api/check-session');
-        if (res.status === 401) {
-          window.location.href = '/';
-        } else {
-          window.location.href = '/messagerie-chef';
-        }
-      } catch (error) {
-        console.error(error);
-        window.location.href = '/';
-      }
+    filtered.forEach(e => {
+      html += `
+        <tr class="border-t hover:bg-gray-50 transition">
+          <td class="p-2 border">${e.nom} ${e.prenom}</td>
+          <td class="p-2 border">${e.email}</td>
+          <td class="p-2 border text-center font-semibold ${e.nombre_absences >= 4 ? 'text-red-600' : 'text-orange-500'}">
+            ${e.nombre_absences}
+          </td>
+          <td class="p-2 border text-center">
+        <button 
+  onclick="goToMessagerie()" 
+  class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded">
+  Envoyer message
+</button>
+
+          </td>
+        </tr>
+      `;
     });
 
-    // Charger messages au démarrage
-    loadMessages();
-  </script>
+    html += `
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    main.innerHTML = html;
+
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `<p class="text-center text-red-500 mt-10 text-lg">❌ Erreur lors du chargement des absences.</p>`;
+  }
+}
+function goToMessagerie() {
+  // Trouver le bouton Messagerie dans le menu
+  const messagerieBtn = document.querySelector('.menu-item[onclick*="loadMessagerie"]');
+  
+  if (messagerieBtn) {
+    messagerieBtn.click(); // Simule le clic sur le menu Messagerie
+  } else {
+    console.error("Bouton Messagerie introuvable !");
+  }
+}
+
+// -------------------- TOGGLE DU MENU LATÉRAL --------------------
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.getElementById("menu-toggle");
+  const sidebar = document.getElementById("sidebar");
+
+  if (toggle && sidebar) {
+    toggle.addEventListener("click", () => {
+      sidebar.classList.toggle("active");
+    });
+  }
+
+  // Charger les absences automatiquement au chargement de la page
+
+});
+
+
+
+// -------------------- CHARGEMENT INITIAL --------------------
+loadHome();
+</script>
 
 </body>
 </html>
